@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { SITE } from '../consts';
 
 export interface ReleaseAsset {
@@ -44,13 +46,46 @@ function fallback(): Release {
   };
 }
 
+const RELEASE_FILE = path.join(process.cwd(), 'public', 'release.json');
+
+/** CI writes this before the build; local builds fall through to the API. */
+async function readLocalRelease(): Promise<Release | null> {
+  try {
+    const raw = await readFile(RELEASE_FILE, 'utf8');
+    const data = JSON.parse(raw) as Partial<Release>;
+    if (!data.tag || !Array.isArray(data.assets)) return null;
+    return {
+      tag: data.tag,
+      publishedAt: data.publishedAt ?? '',
+      url: data.url ?? `${SITE.releasesUrl}/tag/${data.tag}`,
+      live: data.live !== false,
+      assets: data.assets
+        .filter((asset) => typeof asset?.name === 'string' && typeof asset?.url === 'string')
+        .map((asset) => ({
+          name: asset.name,
+          size: Number(asset.size) || 0,
+          url: asset.url,
+          downloads: Number(asset.downloads) || 0,
+        })),
+    };
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Resolved once at build time. A release does not trigger a site rebuild, so the
- * page also refreshes this in the browser — see the release block in
- * src/scripts/site.ts. Never throws: a rate-limited or offline build must still
- * produce a deployable site.
+ * Resolved once at build time. CI writes public/release.json from the app repo;
+ * local builds fall back to the GitHub API and then to the offline tag. The page
+ * refreshes from /release.json in src/scripts/site.ts. Never throws: a
+ * rate-limited or offline build must still produce a deployable site.
  */
 export async function getLatestRelease(): Promise<Release> {
+  const local = await readLocalRelease();
+  if (local) {
+    console.log(`[release] using public/release.json (${local.tag})`);
+    return local;
+  }
+
   try {
     const res = await fetch(`https://api.github.com/repos/${SITE.repo}/releases/latest`, {
       headers: {

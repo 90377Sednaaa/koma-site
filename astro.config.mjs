@@ -6,7 +6,7 @@ import sitemap from '@astrojs/sitemap';
 // Open Graph and sitemap URLs, so a stale value never breaks a fetch — but it
 // does break link previews.
 export default defineConfig({
-  site: 'https://koma-site.pages.dev',
+  site: 'https://koma-site.sedna90377.workers.dev',
   integrations: [sitemap()],
   build: {
     // Emit /privacy/index.html so the URL is /privacy/ with no extension.

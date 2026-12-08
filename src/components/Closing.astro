@@ -1,18 +1,17 @@
 ---
-import { SITE } from '../consts';
+import { SITE, sitePath } from '../consts';
 ---
 
-<section class="closing" aria-labelledby="closing-h">
+<section class="closing" aria-label="Koma">
   <div class="closing-glow" aria-hidden="true"></div>
   <div class="wrap closing-inner">
-    <p class="eyebrow closing-eyebrow">The last panel</p>
-    <h2 id="closing-h">Read it<br /><em>your way.</em></h2>
+    <img class="closing-logo" src={sitePath('/logo/koma_logo.svg')} alt="Koma" width="320" height="320" />
     <p class="closing-lede">
       Free, open source, and entirely on your device. No account to make, no catalogue to browse,
       and no one watching what you read.
     </p>
     <div class="btn-row closing-actions">
-      <a class="btn btn--primary btn--lg" href="/#install" data-magnetic>
+      <a class="btn btn--primary btn--lg" href={sitePath('/#install')} data-magnetic>
         Download for Android
         <svg class="btn__arrow" viewBox="0 0 12 12" aria-hidden="true">
           <path d="M1 6h9M6 2l4 4-4 4" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -67,20 +66,16 @@ import { SITE } from '../consts';
     justify-items: center;
   }
 
-  .closing-eyebrow {
-    color: var(--ink-faint);
-  }
-
-  .closing h2 {
-    margin-top: 26px;
-    font-size: clamp(3rem, 6.1vw, 5.7rem);
-    line-height: 0.9;
-    letter-spacing: -0.055em;
+  .closing-logo {
+    width: clamp(200px, 26vw, 320px);
+    height: auto;
+    border-radius: 28px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
   }
 
   .closing-lede {
     max-width: 46ch;
-    margin-top: 26px;
+    margin-top: 32px;
     color: var(--ink-muted);
     font-size: clamp(1rem, 1.4vw, 1.125rem);
     line-height: 1.65;

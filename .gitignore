@@ -30,3 +30,7 @@ shots/
 # local design-tool scratch output
 .taste-skill/
 public/assets/
+
+# local WorkBuddy project data
+.workbuddy-ai/
+

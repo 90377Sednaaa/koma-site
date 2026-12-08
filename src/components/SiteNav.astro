@@ -1,12 +1,11 @@
 ---
-import { SITE, NAV } from '../consts';
+import { SITE, NAV, sitePath } from '../consts';
 ---
 
 <header class="site-nav" data-nav>
   <div class="wrap nav-bar">
-    <a class="brand" href="/" aria-label={`${SITE.name} home`}>
-      <img class="brand-mark" src="/logo/koma_mark.svg" alt="" width="30" height="21" />
-      <span class="brand-word">Koma</span>
+    <a class="brand" href={sitePath('/')} aria-label={`${SITE.name} home`}>
+      <img class="brand-mark" src={sitePath('/logo/koma_mark.svg')} alt="" width="30" height="21" />
     </a>
 
     <nav class="nav-links" aria-label="Main">
@@ -30,7 +29,7 @@ import { SITE, NAV } from '../consts';
       </a>
       <span class="nav-slot">
         <span class="nav-slot__meta" aria-hidden="true">Android {SITE.minAndroid}+</span>
-        <a class="btn btn--primary btn--sm nav-download" href="/#install" data-nav-download data-magnetic>
+        <a class="btn btn--primary btn--sm nav-download" href={sitePath('/#install')} data-nav-download data-magnetic>
           Download
           <svg class="btn__arrow" viewBox="0 0 12 12" aria-hidden="true">
             <path d="M1 6h9M6 2l4 4-4 4" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -65,7 +64,7 @@ import { SITE, NAV } from '../consts';
       }
     </nav>
     <div class="mobile-menu__foot">
-      <a class="btn btn--primary btn--lg" href="/#install" data-menu-link>
+      <a class="btn btn--primary btn--lg" href={sitePath('/#install')} data-menu-link>
         Download the APK
         <svg class="btn__arrow" viewBox="0 0 12 12" aria-hidden="true">
           <path d="M1 6h9M6 2l4 4-4 4" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -108,11 +107,7 @@ import { SITE, NAV } from '../consts';
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
     flex: none;
-    font-size: 1.25rem;
-    font-weight: 500;
-    letter-spacing: -0.045em;
   }
 
   .brand-mark {
@@ -153,18 +148,18 @@ import { SITE, NAV } from '../consts';
   .nav-link::after {
     content: '';
     position: absolute;
-    left: 50%;
-    bottom: 4px;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: var(--accent);
-    transform: translateX(-50%) scale(0);
+    left: 14px;
+    right: 14px;
+    bottom: 6px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: center;
     transition: transform 0.3s var(--ease);
   }
 
   .nav-link:hover::after {
-    transform: translateX(-50%) scale(1);
+    transform: scaleX(1);
   }
 
   .nav-link[aria-current='location'] {
@@ -172,7 +167,7 @@ import { SITE, NAV } from '../consts';
   }
 
   .nav-link[aria-current='location']::after {
-    transform: translateX(-50%) scale(1);
+    transform: scaleX(1);
   }
 
   .nav-actions {

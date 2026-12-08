@@ -1,5 +1,5 @@
 ---
-import { SITE } from '../consts';
+import { SITE, sitePath } from '../consts';
 import { findApk, formatSize, type Release } from '../lib/release';
 
 interface Props {
@@ -28,7 +28,6 @@ const zeros = [
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="hero-kicker">
-        <span class="hero-kicker__dot" aria-hidden="true"></span>
         Local-first manga reader
         <span class="hero-kicker__sep" aria-hidden="true"></span>
         Android {SITE.minAndroid}+
@@ -37,7 +36,7 @@ const zeros = [
       <h1 class="hero-title">
         <span class="hero-line"><span>Your manga,</span></span>
         <span class="hero-line">
-          <span>your <em>library</em><i class="hero-dot" aria-hidden="true"></i></span>
+          <span>your library.</span>
         </span>
       </h1>
 
@@ -81,7 +80,7 @@ const zeros = [
       <figure class="phone phone--back" data-depth="0.35">
         <div class="phone__frame">
           <img
-            src="/screenshots/unfold_yearly.jpg"
+            src={sitePath('/screenshots/unfold_yearly.jpg')}
             alt="Koma Unfold's 2026 yearly recap, opening with the line Your year in panels"
             width="449"
             height="1024"
@@ -93,7 +92,7 @@ const zeros = [
       <figure class="phone phone--main" data-depth="1">
         <div class="phone__frame">
           <img
-            src="/screenshots/home.webp"
+            src={sitePath('/screenshots/home.webp')}
             alt="Koma's home screen showing Continue Reading shelves with local manga covers"
             width="760"
             height="1735"
@@ -105,7 +104,7 @@ const zeros = [
       <figure class="phone phone--side" data-depth="0.65">
         <div class="phone__frame">
           <img
-            src="/screenshots/title.webp"
+            src={sitePath('/screenshots/title.webp')}
             alt="Koma's title screen for Kokoro no Program, with its cover, genres, AniList score and chapter list"
             width="760"
             height="1735"
@@ -212,14 +211,6 @@ const zeros = [
     color: var(--ink-muted);
   }
 
-  .hero-kicker__dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
-  }
-
   .hero-kicker__sep {
     width: 18px;
     height: 1px;
@@ -247,21 +238,6 @@ const zeros = [
 
   .hero-line:nth-child(2) > span {
     animation-delay: 0.16s;
-  }
-
-  .hero-line em {
-    position: relative;
-    font-size: 1.02em;
-  }
-
-  .hero-dot {
-    display: inline-block;
-    width: 0.095em;
-    height: 0.095em;
-    margin-left: 0.04em;
-    border-radius: 50%;
-    background: var(--accent);
-    vertical-align: 0.04em;
   }
 
   .hero-lead {

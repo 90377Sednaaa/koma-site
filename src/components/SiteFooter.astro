@@ -1,5 +1,5 @@
 ---
-import { SITE, NAV } from '../consts';
+import { SITE, NAV, sitePath } from '../consts';
 
 const year = new Date().getFullYear();
 
@@ -30,8 +30,8 @@ const columns = [
 <footer class="foot">
   <div class="wrap foot-top">
     <div class="foot-brand">
-      <a class="foot-brand__mark" href="/" aria-label={`${SITE.name} home`}>
-        <img src="/logo/koma_mark.svg" alt="" width="34" height="24" />
+      <a class="foot-brand__mark" href={sitePath('/')} aria-label={`${SITE.name} home`}>
+        <img src={sitePath('/logo/koma_mark.svg')} alt="" width="34" height="24" />
         <span>Koma</span>
       </a>
       <p class="foot-brand__copy">
@@ -39,7 +39,7 @@ const columns = [
         device.
       </p>
       <div class="foot-brand__actions">
-        <a class="btn btn--primary" href="/#install">
+        <a class="btn btn--primary" href={sitePath('/#install')}>
           Download the APK
           <svg class="btn__arrow" viewBox="0 0 12 12" aria-hidden="true">
             <path d="M1 6h9M6 2l4 4-4 4" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>

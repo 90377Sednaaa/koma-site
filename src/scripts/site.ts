@@ -3,7 +3,7 @@
    refresh, and the fitted footer wordmark. Every effect is optional: the page
    reads without it and rests under reduced motion. */
 
-import { SITE } from '../consts';
+import { sitePath } from '../consts';
 
 const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = window.matchMedia('(pointer: fine)');
@@ -187,11 +187,18 @@ const unfoldPhones = Array.from(
   unfold?.querySelectorAll<HTMLButtonElement>('[data-unfold-phone]') ?? [],
 );
 const unfoldLive = unfold?.querySelector<HTMLElement>('[data-unfold-live]');
+const unfoldHeading = unfold?.querySelector<HTMLElement>('[data-unfold-heading]');
 
 const unfoldNames: Record<UnfoldId, string> = {
   year: 'yearly story',
   month: 'monthly digest',
   mile: 'milestones',
+};
+
+const unfoldHeadings: Record<UnfoldId, string> = {
+  year: 'Your year in panels.',
+  month: 'Monthly digest.',
+  mile: 'Milestones.',
 };
 
 function setUnfold(id: string) {
@@ -202,6 +209,9 @@ function setUnfold(id: string) {
   }
   for (const phone of unfoldPhones) {
     phone.setAttribute('aria-pressed', String(phone.dataset.unfoldPhone === id));
+  }
+  if (unfoldHeading && id in unfoldHeadings) {
+    unfoldHeading.textContent = unfoldHeadings[id as UnfoldId];
   }
   if (unfoldLive && id in unfoldNames) {
     unfoldLive.textContent = `Showing the ${unfoldNames[id as UnfoldId]}.`;
@@ -214,6 +224,31 @@ for (const tab of unfoldTabs) {
 for (const phone of unfoldPhones) {
   phone.addEventListener('click', () => setUnfold(phone.dataset.unfoldPhone || 'year'));
 }
+
+/* The Unfold section advances as it passes the viewport: yearly story first,
+   then the monthly digest, then milestones. Clicks still work as a fallback. */
+const unfoldOrder: UnfoldId[] = ['year', 'month', 'mile'];
+let unfoldQueued = false;
+
+function setUnfoldFromScroll() {
+  unfoldQueued = false;
+  if (!unfold || !unfoldStage) return;
+  const rect = unfold.getBoundingClientRect();
+  if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+  const progress = (window.innerHeight * 0.6 - rect.top) / rect.height;
+  const index = progress < 0.35 ? 0 : progress < 0.62 ? 1 : 2;
+  setUnfold(unfoldOrder[index]);
+}
+
+function queueUnfoldFromScroll() {
+  if (unfoldQueued) return;
+  unfoldQueued = true;
+  requestAnimationFrame(setUnfoldFromScroll);
+}
+
+window.addEventListener('scroll', queueUnfoldFromScroll, { passive: true });
+window.addEventListener('resize', queueUnfoldFromScroll);
+queueUnfoldFromScroll();
 
 const motionToggle = unfold?.querySelector<HTMLButtonElement>('[data-motion-toggle]');
 const motionLabel = unfold?.querySelector<HTMLElement>('[data-motion-label]');
@@ -309,28 +344,26 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')
 /* --- keep the release facts current ------------------------------------- */
 
 interface LatestRelease {
-  tag_name: string;
-  published_at: string;
-  html_url: string;
-  assets: { name: string; size: number; browser_download_url: string }[];
+  tag: string;
+  publishedAt: string;
+  url: string;
+  assets: { name: string; size: number; url: string }[];
 }
 
 const releaseMarker = document.querySelector<HTMLElement>('[data-release]');
 const releaseTag = releaseMarker?.dataset.tag;
 
 if (releaseTag) {
-  fetch(`https://api.github.com/repos/${SITE.repo}/releases/latest`, {
-    headers: { Accept: 'application/vnd.github+json' },
-  })
+  fetch(sitePath('/release.json'), { cache: 'no-store' })
     .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
     .then((release: LatestRelease) => {
-      if (!release || release.tag_name === releaseTag) return;
+      if (!release || release.tag === releaseTag) return;
 
       for (const element of document.querySelectorAll<HTMLElement>('[data-version]')) {
-        element.textContent = release.tag_name;
+        element.textContent = release.tag;
       }
 
-      const published = new Date(release.published_at);
+      const published = new Date(release.publishedAt);
       if (!Number.isNaN(published.getTime())) {
         const label = published.toLocaleDateString('en-GB', {
           day: 'numeric',
@@ -343,11 +376,11 @@ if (releaseTag) {
       }
 
       for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-release-notes]')) {
-        link.href = release.html_url;
+        link.href = release.url;
       }
       for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-release-link]')) {
-        link.href = release.html_url;
-        link.textContent = `Open ${release.tag_name} on GitHub`;
+        link.href = release.url;
+        link.textContent = `Open ${release.tag} on GitHub`;
       }
 
       for (const asset of release.assets ?? []) {
@@ -355,7 +388,7 @@ if (releaseTag) {
         if (!match) continue;
         const abi = match[1];
         for (const link of document.querySelectorAll<HTMLAnchorElement>(`[data-download="${abi}"]`)) {
-          link.href = asset.browser_download_url;
+          link.href = asset.url;
         }
         if (!asset.size) continue;
         for (const cell of document.querySelectorAll<HTMLElement>(`[data-size="${abi}"]`)) {

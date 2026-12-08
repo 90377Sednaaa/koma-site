@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE } from '../consts';
+import { SITE, sitePath } from '../consts';
 ---
 
 <Base title={`Not found — ${SITE.name}`} noindex>
@@ -12,7 +12,7 @@ import { SITE } from '../consts';
         The page you were looking for is not here. It may have moved, or it may never have existed.
       </p>
       <div class="cta">
-        <a class="btn btn--primary" href="/">Back to the start</a>
+        <a class="btn btn--primary" href={sitePath('/')}>Back to the start</a>
         <a class="btn btn--secondary" href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">
           GitHub
         </a>

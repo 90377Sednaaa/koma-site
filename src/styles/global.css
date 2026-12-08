@@ -3,10 +3,10 @@
    Tokens are copied from the app so the site and the reader agree:
    - ink / background come from assets/logo/koma_logo.svg (#F7F2EF on #050505)
    - textMuted / surfaces come from AppTheme.pureDarkPalette
-   - accent is AppColors.primary (#7C4DFF), used sparingly
+   - accent is AppColors.primary (#7C4DFF), used sparingly for focus and links
    - danger is AppColors.danger (#FF5370), reserved for cautions only
-   Type: Instrument Sans (UI + headlines), Instrument Serif (editorial accent)
-   and JetBrains Mono (facts, versions, file names). All self-hosted.
+   Type: Instrument Sans (UI + headlines) and JetBrains Mono (facts, versions,
+   file names). All self-hosted.
    --------------------------------------------------------------------------- */
 
 :root {
@@ -22,8 +22,6 @@
   --line: rgba(247, 242, 239, 0.09);
   --line-strong: rgba(247, 242, 239, 0.18);
   --accent: #7c4dff;
-  --accent-soft: rgba(124, 77, 255, 0.14);
-  --accent-line: rgba(124, 77, 255, 0.38);
   --danger: #ff5370;
   --radius-sm: 8px;
   --radius: 14px;
@@ -32,7 +30,6 @@
   --gutter: clamp(20px, 4vw, 40px);
   --font-display: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
   --font-text: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -145,13 +142,6 @@ samp {
   font-size: 0.875em;
 }
 
-em {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-
 /* --- layout ------------------------------------------------------------- */
 
 .wrap {
@@ -196,28 +186,11 @@ em {
   color: var(--ink-faint);
 }
 
-.eyebrow::before {
-  content: '';
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex: none;
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
 .eyebrow .index {
   color: var(--ink-muted);
 }
 
 /* --- type helpers ------------------------------------------------------- */
-
-.display-serif {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.025em;
-}
 
 .lede {
   max-width: 46ch;
@@ -387,14 +360,6 @@ em {
   color: var(--ink-muted);
   background: rgba(247, 242, 239, 0.03);
   white-space: nowrap;
-}
-
-.pill .dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex: none;
 }
 
 /* --- surfaces ----------------------------------------------------------- */

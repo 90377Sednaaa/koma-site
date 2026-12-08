@@ -1,4 +1,6 @@
 ---
+import { sitePath } from '../consts';
+
 const exits = [
   {
     name: 'AniList sync',
@@ -27,7 +29,7 @@ const exits = [
   <div class="wrap local-grid">
     <div class="local-copy">
       <p class="eyebrow"><span class="index">04</span> — Local first</p>
-      <h2>There is no Koma<br /><em>server.</em></h2>
+      <h2>There is no Koma<br />server.</h2>
       <p class="lede">
         Your library, reading history, bookmarks, and downloads are written to a SQLite database in
         the app’s private storage. There is no account system and no analytics service to send them
@@ -35,7 +37,7 @@ const exits = [
       </p>
 
       <div class="local-actions">
-        <a class="btn btn--secondary" href="/privacy/">
+        <a class="btn btn--secondary" href={sitePath('/privacy/')}>
           Read the privacy note
           <svg class="btn__arrow" viewBox="0 0 12 12" aria-hidden="true">
             <path d="M1 6h9M6 2l4 4-4 4" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -235,9 +237,9 @@ const exits = [
   }
 
   .exit:hover .exit__rail i {
-    border-color: var(--accent);
-    background: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft);
+    border-color: var(--ink-muted);
+    background: var(--ink-muted);
+    box-shadow: 0 0 0 4px rgba(247, 242, 239, 0.06);
   }
 
   .exit__top {

@@ -88,12 +88,13 @@ That is also why the numbers on the page (version, file size, release date) are 
 ## About this repository
 
 The site is a static [Astro](https://astro.build) build with no client framework and no backend.
-It deploys to Cloudflare Pages from `main`.
+It deploys as a Cloudflare Worker with static assets from `main`, and a published app release commits
+`release.json` so Cloudflare rebuilds it.
 
 Colours are copied from the app rather than invented: the `#050505` / `#F7F2EF` ink box from the
 logo and `#7C4DFF` as the only accent, so the site and the reader look like the same product. The
-site's editorial type is self-hosted Instrument Sans, Instrument Serif italic, and JetBrains
-Mono — no third-party font requests.
+site's editorial type is self-hosted Instrument Sans and JetBrains Mono — no third-party font
+requests and no second display face.
 
 <details>
 <summary><b>Working on the site</b></summary>
@@ -110,19 +111,38 @@ npm run preview  # serve dist/ locally
 Astro 7 requires Node 22.23.4 or newer. On Windows, a Node 24.14.0 build exits with a libuv
 assertion after printing `Complete!`; update Node or use the current release line if you hit it.
 
-| Cloudflare Pages setting | Value           |
-| ------------------------ | --------------- |
-| Framework preset         | Astro           |
-| Build command            | `npm run build` |
-| Output directory         | `dist`          |
-| Node version             | 22              |
+### Publishing to Cloudflare Workers Static Assets
 
-`public/_headers` and `public/_redirects` are Cloudflare-specific and are copied verbatim into
-`dist/`. If the host ever changes, those two files need a replacement — GitHub Pages wants a
-`CNAME` file and supports no custom headers.
+Cloudflare's dashboard now routes new static sites through Workers with static assets. The root
+`wrangler.jsonc` points the Worker at `./dist`, and `wrangler` is a local dev dependency.
+
+Commit and push `wrangler.jsonc`, then in Cloudflare go to **Workers & Pages → Create application →
+From Git repository → Continue with GitHub**, and pick `90377Sednaaa/koma-site`.
+
+| Setting | Value |
+| ------- | ----- |
+| Project name | `koma-site` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Preview command | `npx wrangler preview` |
+| Environment variable | `NODE_VERSION=22` |
+
+Click **Deploy**. The site publishes to `https://koma-site.sedna90377.workers.dev`; a custom
+domain can be attached later. Cloudflare rebuilds on every push to `main`.
+
+The app repository holds `.github/workflows/notify-site.yml`. It fires on a published release and
+sends a `new_release` repository dispatch here using the `SITE_DISPATCH_TOKEN` secret, a fine-grained
+token with `Contents: write` on this repository. This repo's `.github/workflows/update-release.yml`
+then fetches the app's Releases API, commits `public/release.json` to `main`, and Cloudflare rebuilds.
+If the app repo is not `90377Sednaaa/koma-reader`, set the `APP_REPO` repository variable here.
+
+Local builds have no `public/release.json`, so `src/lib/release.ts` falls back to the GitHub API and
+then to the offline tag. The browser never calls GitHub: `src/scripts/site.ts` reads the same-origin
+`/release.json` instead.
 
 Link targets and site metadata live in `src/consts.ts`. Keep `SITE.url` there in sync with `site`
-in `astro.config.mjs`; both only affect canonical and Open Graph URLs.
+in `astro.config.mjs`; both only affect canonical and Open Graph URLs. Internal links and public
+assets go through `sitePath()`, so a base can be added later without rewriting components.
 
 Screenshots and the logo are **copies** from the app repo — re-copy them when the brand mark or the
 Unfold captures change:

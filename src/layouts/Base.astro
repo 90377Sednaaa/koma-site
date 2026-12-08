@@ -1,10 +1,8 @@
 ---
 import '@fontsource-variable/instrument-sans/wght.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
-import '@fontsource/instrument-serif/latin-400.css';
-import '@fontsource/instrument-serif/latin-400-italic.css';
 import '../styles/global.css';
-import { SITE } from '../consts';
+import { SITE, sitePath } from '../consts';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 
@@ -17,9 +15,9 @@ interface Props {
 }
 
 const {
-  title = `${SITE.name} — ${SITE.tagline}`,
+  title = SITE.name,
   description = SITE.description,
-  image = '/og.png',
+  image = sitePath('/og.png'),
   noindex = false,
 } = Astro.props;
 
@@ -51,8 +49,8 @@ const jsonLd = {
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/logo/Koma.png" />
+    <link rel="icon" href={sitePath('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={sitePath('/logo/Koma.png')} />
     <meta name="theme-color" content="#050505" />
     <meta name="color-scheme" content="dark" />
     <meta name="site-kind" content="software" />

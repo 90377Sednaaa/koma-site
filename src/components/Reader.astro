@@ -1,4 +1,6 @@
 ---
+import { sitePath } from '../consts';
+
 const points = [
   {
     title: 'Paged, or one long strip',
@@ -20,7 +22,7 @@ const points = [
     <div class="reader-head">
       <div class="section-head">
         <p class="eyebrow"><span class="index">03</span> — The reader</p>
-        <h2>The page is<br />the <em>interface.</em></h2>
+        <h2>The page is<br />the interface.</h2>
         <p>
           Two ways to read, one quiet reader. Koma keeps the toolbar out of the chapter and lets the
           page take the whole screen.
@@ -52,7 +54,7 @@ const points = [
         >
           <span class="r-phone__frame">
             <img
-              src="/screenshots/reader-horizontal.webp"
+              src={sitePath('/screenshots/reader-horizontal.webp')}
               alt="A manga chapter open in Koma's paged reader, showing a full page with speech bubbles"
               width="760"
               height="1733"
@@ -70,7 +72,7 @@ const points = [
         >
           <span class="r-phone__frame">
             <img
-              src="/screenshots/reader-webtoon.webp"
+              src={sitePath('/screenshots/reader-webtoon.webp')}
               alt="A webtoon chapter scrolling vertically in Koma, with a full-width panel and dialogue"
               width="760"
               height="1733"

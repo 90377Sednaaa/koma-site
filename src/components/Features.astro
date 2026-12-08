@@ -1,4 +1,6 @@
 ---
+import { sitePath } from '../consts';
+
 const features = [
   {
     id: 'a',
@@ -49,7 +51,7 @@ const features = [
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow"><span class="index">01</span> — What it is</p>
-      <h2>Built like a bookshelf,<br />not a <em>service.</em></h2>
+      <h2>Built like a bookshelf,<br />not a service.</h2>
       <p>
         Koma opens what you already own and keeps the rest quiet. Nothing below needs a Koma
         account, because there is no Koma server to need one.
@@ -64,7 +66,7 @@ const features = [
           <p class="card__text">{features[0].body}</p>
         </div>
         <div class="card__shelf" aria-hidden="true">
-          <img src="/screenshots/library.webp" alt="" loading="lazy" width="760" height="1735" />
+          <img src={sitePath('/screenshots/library.webp')} alt="" loading="lazy" width="760" height="1735" />
           <span class="file-tag file-tag--one">.cbz</span>
           <span class="file-tag file-tag--two">.zip</span>
           <span class="file-tag file-tag--three">folder/</span>
@@ -346,17 +348,6 @@ const features = [
     color: var(--ink);
   }
 
-  .zero-figure__number::after {
-    content: '';
-    position: absolute;
-    right: -0.08em;
-    top: 0.12em;
-    width: 0.1em;
-    height: 0.1em;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-
   .zero-figure__list {
     padding-bottom: 4px;
     font-family: var(--font-mono);
@@ -448,7 +439,7 @@ const features = [
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--ink-faint);
     transition: left 0.8s var(--ease-out);
   }
 
@@ -483,7 +474,7 @@ const features = [
   }
 
   .sync__node--tracker {
-    border-color: var(--accent-line);
+    border-color: var(--line-strong);
     color: var(--ink);
   }
 
@@ -491,7 +482,7 @@ const features = [
     position: relative;
     flex: 1;
     height: 1px;
-    background: linear-gradient(to right, var(--line-strong), var(--accent-line));
+    background: var(--line-strong);
   }
 
   .sync__line i {
@@ -501,7 +492,7 @@ const features = [
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--ink-faint);
     animation: sync-dot 3.2s var(--ease) infinite;
   }
 
@@ -556,9 +547,9 @@ const features = [
   }
 
   .offline__dot--on {
-    border-color: var(--accent);
-    background: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    border-color: var(--ink-muted);
+    background: var(--ink-muted);
+    box-shadow: 0 0 0 3px rgba(247, 242, 239, 0.06);
   }
 
   .offline__state {

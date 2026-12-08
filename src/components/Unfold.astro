@@ -3,6 +3,7 @@ const panels = [
   {
     id: 'year',
     label: 'Yearly story',
+    heading: 'Your year in panels.',
     title: 'The whole year, in panels.',
     body: 'A recap built from your own log: chapters, minutes, active days, and the series that took the most of them.',
     image: '/screenshots/unfold_yearly.jpg',
@@ -11,6 +12,7 @@ const panels = [
   {
     id: 'month',
     label: 'Monthly digest',
+    heading: 'Monthly digest.',
     title: 'Every month gets a page.',
     body: 'A monthly digest with what you read, how long you read it, and a ranked list of your top series.',
     image: '/screenshots/unfold_monthly.jpg',
@@ -19,6 +21,7 @@ const panels = [
   {
     id: 'mile',
     label: 'Milestones',
+    heading: 'Milestones.',
     title: 'Badges that mean something.',
     body: 'Streaks, minutes, chapters, and series become a wall of earned badges — computed on the device, with a share card for each.',
     image: '/screenshots/unfold_milestones.jpg',
@@ -39,7 +42,7 @@ const panels = [
     <div class="unfold-head">
       <div class="section-head">
         <p class="eyebrow"><span class="index">02</span> — The signature</p>
-        <h2>Your year<br />in <em>panels.</em></h2>
+        <h2 data-unfold-heading>{panels[0].heading}</h2>
         <p>
           Unfold reads the reading log already on your phone and turns it into a yearly story, a
           monthly digest, and a wall of milestone badges. Nothing is uploaded to build it, because
@@ -48,7 +51,7 @@ const panels = [
       </div>
 
       <div class="unfold-head__side">
-        <span class="pill"><span class="dot"></span>Computed on device</span>
+        <span class="pill">Computed on device</span>
         <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">
           <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
             <path class="motion-toggle__pause" d="M3 2h2v8H3zM7 2h2v8H7z" fill="currentColor"></path>
@@ -59,8 +62,9 @@ const panels = [
       </div>
     </div>
 
-    <div class="unfold-grid">
-      <div class="unfold-copy">
+    <div class="unfold-focus">
+      <div class="unfold-grid">
+        <div class="unfold-copy">
         <div class="unfold-tabs" role="group" aria-label="Choose a Koma Unfold view">
           {
             panels.map((panel, index) => (
@@ -123,6 +127,7 @@ const panels = [
         }
         <p class="sr-only" aria-live="polite" data-unfold-live>Showing the yearly story.</p>
       </div>
+      </div>
     </div>
   </div>
 </section>
@@ -130,7 +135,7 @@ const panels = [
 <style>
   .unfold {
     position: relative;
-    overflow: hidden;
+    padding-block: clamp(120px, 15vw, 210px);
     border-top: 1px solid var(--line);
     background: #060507;
   }
@@ -138,6 +143,7 @@ const panels = [
   .unfold-bg {
     position: absolute;
     inset: 0;
+    overflow: hidden;
     pointer-events: none;
   }
 
@@ -396,13 +402,13 @@ const panels = [
     position: absolute;
     inset: 5px;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--ink-muted);
     transform: scale(0);
     transition: transform 0.3s var(--ease);
   }
 
   .unfold-tab[aria-pressed='true'] .unfold-tab__mark {
-    border-color: var(--accent-line);
+    border-color: var(--line-strong);
   }
 
   .unfold-tab[aria-pressed='true'] .unfold-tab__mark::after {
@@ -554,6 +560,17 @@ const panels = [
     outline: 2px solid var(--accent);
     outline-offset: 5px;
     border-radius: 36px;
+  }
+
+  @media (min-width: 1001px) {
+    .unfold-focus {
+      min-height: 185vh;
+    }
+
+    .unfold-grid {
+      position: sticky;
+      top: 96px;
+    }
   }
 
   @media (max-width: 1000px) {
