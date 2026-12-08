@@ -14,6 +14,7 @@ and comic reader for Android.
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue?style=flat-square)](https://github.com/90377Sednaaa/koma-reader/blob/main/LICENSE)
 [![Built with Astro](https://img.shields.io/badge/Built%20with-Astro-BC52EE?style=flat-square&logo=astro&logoColor=white)](https://astro.build)
 
+[Website](https://koma-site.sedna90377.workers.dev) •
 [Download Koma](https://github.com/90377Sednaaa/koma-reader/releases/latest) •
 [App source](https://github.com/90377Sednaaa/koma-reader) •
 [Issues](https://github.com/90377Sednaaa/koma-reader/issues)
