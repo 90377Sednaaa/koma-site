@@ -16,7 +16,7 @@ and comic reader for Android.
 
 [Download Koma](https://github.com/90377Sednaaa/koma-reader/releases/latest) •
 [App source](https://github.com/90377Sednaaa/koma-reader) •
-[Privacy policy](https://koma-site.pages.dev/privacy/)
+[Issues](https://github.com/90377Sednaaa/koma-reader/issues)
 
 </div>
 
