@@ -1,143 +1,450 @@
 ---
 import { SITE, NAV } from '../consts';
-import { getLatestRelease } from '../lib/release';
-
-const release = await getLatestRelease();
 ---
 
-<header class="nav">
-  <div class="wrap nav-inner">
-    <a href="/" class="brand" aria-label={`${SITE.name} home`}>
-      <img src="/logo/koma_mark.svg" alt="" width="26" height="18" aria-hidden="true" />
-      <span>Koma</span>
+<header class="site-nav" data-nav>
+  <div class="wrap nav-bar">
+    <a class="brand" href="/" aria-label={`${SITE.name} home`}>
+      <img class="brand-mark" src="/logo/koma_mark.svg" alt="" width="30" height="21" />
+      <span class="brand-word">Koma</span>
     </a>
 
-    <nav class="links" aria-label="Sections">
-      {NAV.map((item) => <a href={item.href}>{item.label}</a>)}
+    <nav class="nav-links" aria-label="Main">
+      {NAV.map((item) => <a class="nav-link" href={item.href}>{item.label}</a>)}
     </nav>
 
-    <div class="actions">
+    <div class="nav-actions">
       <a
+        class="nav-github"
         href={SITE.repoUrl}
-        class="ghost-icon"
-        aria-label="Koma on GitHub"
         target="_blank"
         rel="noopener noreferrer"
+        aria-label="Koma on GitHub"
       >
-        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true">
           <path
             fill="currentColor"
             d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
           ></path>
         </svg>
       </a>
-      <a href="/#install" class="btn btn--primary btn--sm">
-        Download
-        <span class="ver" data-version>{release.tag}</span>
-      </a>
+      <span class="nav-slot">
+        <span class="nav-slot__meta" aria-hidden="true">Android {SITE.minAndroid}+</span>
+        <a class="btn btn--primary btn--sm nav-download" href="/#install" data-nav-download data-magnetic>
+          Download
+          <svg class="btn__arrow" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M1 6h9M6 2l4 4-4 4" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </a>
+      </span>
     </div>
+
+    <button
+      class="menu-btn"
+      type="button"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      data-menu-toggle
+    >
+      <span class="menu-btn__label">Menu</span>
+      <span class="menu-btn__icon" aria-hidden="true"><i></i><i></i></span>
+    </button>
   </div>
 </header>
 
+<div class="mobile-menu" id="mobile-menu" data-menu hidden>
+  <div class="wrap mobile-menu__inner">
+    <nav class="mobile-links" aria-label="Mobile">
+      {
+        NAV.map((item, index) => (
+          <a href={item.href} data-menu-link>
+            <span class="mobile-links__index">0{index + 1}</span>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="mobile-menu__foot">
+      <a class="btn btn--primary btn--lg" href="/#install" data-menu-link>
+        Download the APK
+        <svg class="btn__arrow" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M1 6h9M6 2l4 4-4 4" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </a>
+      <div class="mobile-menu__meta">
+        <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">Source</a>
+        <a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">Releases</a>
+        <span>Android {SITE.minAndroid}+</span>
+      </div>
+    </div>
+  </div>
+</div>
+
 <style>
-  .nav {
+  .site-nav {
     position: sticky;
     top: 0;
-    z-index: 50;
-    border-bottom: 1px solid var(--line);
-    background: rgba(5, 5, 5, 0.72);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    z-index: 80;
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 0.3s var(--ease),
+      border-color 0.3s var(--ease);
   }
 
-  .nav-inner {
+  .site-nav.is-scrolled {
+    border-bottom-color: var(--line);
+    background: rgba(5, 5, 5, 0.9);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+  }
+
+  .nav-bar {
     display: flex;
     align-items: center;
     gap: 28px;
-    height: 66px;
+    height: 80px;
   }
 
   .brand {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font-size: 1.0625rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    flex: none;
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.045em;
   }
 
-  .brand img {
-    opacity: 0.95;
+  .brand-mark {
+    width: 30px;
+    height: auto;
+    transition: transform 0.5s var(--ease);
   }
 
-  .links {
+  .brand:hover .brand-mark {
+    transform: rotate(-6deg) scale(1.05);
+  }
+
+  .nav-links {
     display: flex;
     align-items: center;
-    gap: 26px;
-    margin-left: auto;
+    gap: 4px;
+    margin-inline: auto;
   }
 
-  .links a {
-    font-size: 0.875rem;
+  .nav-link {
+    position: relative;
+    padding: 10px 14px;
+    border-radius: 999px;
     color: var(--ink-muted);
-    transition: color 0.18s var(--ease);
+    font-size: 0.875rem;
+    font-weight: 450;
+    letter-spacing: -0.005em;
+    transition:
+      color 0.25s var(--ease),
+      background-color 0.25s var(--ease);
   }
 
-  .links a:hover {
+  .nav-link:hover {
+    color: var(--ink);
+    background: rgba(247, 242, 239, 0.045);
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: translateX(-50%) scale(0);
+    transition: transform 0.3s var(--ease);
+  }
+
+  .nav-link:hover::after {
+    transform: translateX(-50%) scale(1);
+  }
+
+  .nav-link[aria-current='location'] {
     color: var(--ink);
   }
 
-  .actions {
+  .nav-link[aria-current='location']::after {
+    transform: translateX(-50%) scale(1);
+  }
+
+  .nav-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-left: auto;
+    gap: 10px;
+    flex: none;
   }
 
-  .links + .actions {
-    margin-left: 0;
-  }
-
-  .ghost-icon {
+  .nav-github {
     display: grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border-radius: 999px;
-    color: var(--ink-muted);
+    color: var(--ink-faint);
     transition:
-      color 0.18s var(--ease),
-      background-color 0.18s var(--ease);
+      color 0.25s var(--ease),
+      background-color 0.25s var(--ease);
   }
 
-  .ghost-icon:hover {
+  .nav-github:hover {
     color: var(--ink);
     background: rgba(247, 242, 239, 0.06);
   }
 
-  .ver {
-    padding-left: 9px;
-    margin-left: 2px;
-    border-left: 1px solid rgba(8, 8, 10, 0.22);
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-    opacity: 0.62;
+  .nav-slot {
+    position: relative;
+    display: grid;
+    align-items: center;
+    justify-items: end;
+    min-width: 126px;
+    height: 40px;
+    flex: none;
   }
 
-  @media (max-width: 860px) {
-    .links {
+  .nav-slot__meta {
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    opacity: 0;
+    transform: translateY(5px);
+    transition:
+      opacity 0.3s var(--ease),
+      transform 0.35s var(--ease);
+  }
+
+  /* Without JavaScript the download link is the resting state; the script
+     turns the slot into a hero gate only when it can also open it again. */
+  .nav-download {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    gap: 8px;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    transition:
+      opacity 0.35s var(--ease),
+      transform 0.35s var(--ease),
+      visibility 0s;
+  }
+
+  html.js .nav-slot__meta {
+    opacity: 1;
+    transform: none;
+  }
+
+  html.js .nav-download {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition:
+      opacity 0.35s var(--ease),
+      transform 0.35s var(--ease),
+      visibility 0s 0.35s;
+  }
+
+  html.js .site-nav.is-past-hero .nav-slot__meta {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  html.js .site-nav.is-past-hero .nav-download {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+  .nav-download .btn__arrow {
+    width: 12px;
+    height: 12px;
+  }
+
+  .menu-btn {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 4px 0 12px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .menu-btn__label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .menu-btn__icon {
+    display: grid;
+    gap: 5px;
+    width: 34px;
+    height: 34px;
+    place-content: center;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    transition: background-color 0.25s var(--ease);
+  }
+
+  .menu-btn__icon i {
+    display: block;
+    width: 14px;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.3s var(--ease);
+  }
+
+  .menu-btn[aria-expanded='true'] .menu-btn__icon i:first-child {
+    transform: translateY(3.25px) rotate(45deg);
+  }
+
+  .menu-btn[aria-expanded='true'] .menu-btn__icon i:last-child {
+    transform: translateY(-3.25px) rotate(-45deg);
+  }
+
+  /* --- mobile menu ------------------------------------------------------- */
+
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    padding-top: 80px;
+    background: rgba(5, 5, 5, 0.97);
+    backdrop-filter: blur(24px);
+    overflow-y: auto;
+  }
+
+  .mobile-menu[hidden] {
+    display: none;
+  }
+
+  .mobile-menu__inner {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 80px);
+    padding-block: 32px 28px;
+  }
+
+  .mobile-links {
+    display: grid;
+  }
+
+  .mobile-links a {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: clamp(2rem, 9vw, 2.8rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+  }
+
+  .mobile-links__index {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+  }
+
+  .mobile-menu__foot {
+    display: grid;
+    gap: 24px;
+    margin-top: auto;
+    padding-top: 40px;
+  }
+
+  .mobile-menu__foot .btn {
+    width: 100%;
+  }
+
+  .mobile-menu__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .mobile-menu__meta a:hover {
+    color: var(--ink);
+  }
+
+  html.menu-open,
+  html.menu-open body {
+    overflow: hidden;
+  }
+
+  @media (max-width: 960px) {
+    .nav-links,
+    .nav-github {
       display: none;
     }
 
-    .nav-inner {
-      gap: 12px;
+    .menu-btn {
+      display: inline-flex;
+    }
+
+    .nav-actions {
+      margin-left: auto;
+    }
+
+    .nav-bar {
+      gap: 16px;
+    }
+  }
+
+  @media (min-width: 961px) {
+    .mobile-menu {
+      display: none !important;
+    }
+
+    .nav-bar {
+      position: relative;
+    }
+
+    .nav-links {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      margin-inline: 0;
+      transform: translate(-50%, -50%);
+    }
+
+    .nav-actions {
+      margin-left: auto;
     }
   }
 
   @media (max-width: 420px) {
-    .ver {
+    .nav-slot {
       display: none;
+    }
+
+    .menu-btn {
+      margin-left: auto;
     }
   }
 </style>

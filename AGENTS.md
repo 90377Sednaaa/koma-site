@@ -22,7 +22,9 @@ no client state, no backend. Deployed on Cloudflare Pages.
 - accent `#7C4DFF` — `AppColors.primary`; used sparingly (dots, focus rings, one soft glow)
 - danger `#FF5370` — `AppColors.danger`; only for genuine cautions, never decoration
 - muted `#9AA0A6` — `AppTheme.pureDarkPalette.textMuted`
-- Poppins 400/500/600 only — `kKomaFontFamily`
+- Self-hosted Instrument Sans (display/body), Instrument Serif italic (editorial accent), and
+  JetBrains Mono (facts, versions, file names). No third-party font requests. Poppins remains the
+  app's UI face; the site's editorial pairing is deliberate.
 
 Per the app's no-neon rule: utility icons stay monochrome on neutral fills. No colored icon wells,
 no multi-color icon borders, no gradients on type. Do not add a second accent hue.

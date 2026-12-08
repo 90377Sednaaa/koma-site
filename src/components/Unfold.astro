@@ -1,184 +1,641 @@
 ---
-const points = [
+const panels = [
   {
-    title: 'Monthly digests',
-    body: 'A page per month — chapters, minutes, active days, and the series that took the most of them.',
+    id: 'year',
+    label: 'Yearly story',
+    title: 'The whole year, in panels.',
+    body: 'A recap built from your own log: chapters, minutes, active days, and the series that took the most of them.',
+    image: '/screenshots/unfold_yearly.jpg',
+    alt: 'Koma Unfold 2026 yearly recap opening screen with the line Your year in panels',
   },
   {
-    title: 'Reading highlights',
-    body: 'Patterns you did not know you had. The midnight binger. The longest streak. The late-night run.',
+    id: 'month',
+    label: 'Monthly digest',
+    title: 'Every month gets a page.',
+    body: 'A monthly digest with what you read, how long you read it, and a ranked list of your top series.',
+    image: '/screenshots/unfold_monthly.jpg',
+    alt: 'Koma Unfold December monthly digest listing chapters, minutes, active days and top manga',
   },
   {
-    title: 'Milestone badges',
-    body: 'Every 25 series, 250 chapters, 30-day streak. Collectible, and computed without a server.',
+    id: 'mile',
+    label: 'Milestones',
+    title: 'Badges that mean something.',
+    body: 'Streaks, minutes, chapters, and series become a wall of earned badges — computed on the device, with a share card for each.',
+    image: '/screenshots/unfold_milestones.jpg',
+    alt: 'Koma Unfold milestone badges for 2026, including a 30 day streak, 2.5K minutes and 1K chapters',
   },
 ];
 ---
 
-<section class="section unfold" id="unfold">
-  <div class="wrap unfold-inner">
-    <div class="copy">
-      <p class="eyebrow">02 — Koma Unfold</p>
-      <h2>Your year<br />in panels.</h2>
-      <p class="lede">
-        Unfold reads your own reading log — on the device, in the background — and turns it into a
-        recap worth keeping. Nothing is uploaded to build it, because there is nowhere to upload it
-        to.
-      </p>
+<section class="section unfold" id="unfold" data-unfold data-motion="on">
+  <div class="unfold-bg" aria-hidden="true">
+    <div class="unfold-bg__glow unfold-bg__glow--one"></div>
+    <div class="unfold-bg__glow unfold-bg__glow--two"></div>
+    <div class="unfold-bg__year">26</div>
+    <div class="unfold-bg__grain"></div>
+  </div>
 
-      <ul class="points">
-        {
-          points.map((point) => (
-            <li>
-              <h3>{point.title}</h3>
-              <p>{point.body}</p>
-            </li>
-          ))
-        }
-      </ul>
+  <div class="wrap">
+    <div class="unfold-head">
+      <div class="section-head">
+        <p class="eyebrow"><span class="index">02</span> — The signature</p>
+        <h2>Your year<br />in <em>panels.</em></h2>
+        <p>
+          Unfold reads the reading log already on your phone and turns it into a yearly story, a
+          monthly digest, and a wall of milestone badges. Nothing is uploaded to build it, because
+          there is nowhere to upload it to.
+        </p>
+      </div>
+
+      <div class="unfold-head__side">
+        <span class="pill"><span class="dot"></span>Computed on device</span>
+        <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">
+          <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+            <path class="motion-toggle__pause" d="M3 2h2v8H3zM7 2h2v8H7z" fill="currentColor"></path>
+            <path class="motion-toggle__play" d="M3 2l7 4-7 4z" fill="currentColor"></path>
+          </svg>
+          <span data-motion-label>Pause motion</span>
+        </button>
+      </div>
     </div>
 
-    <div class="visual">
-      <div class="glow" aria-hidden="true"></div>
-      <figure class="phone phone--a">
-        <div class="screen">
-          <img
-            src="/screenshots/unfold_monthly.jpg"
-            alt="Koma Unfold monthly digest for December 2026: 65 chapters read, about 163 minutes across 3 active days and 10 series, with top manga covers and reading highlights"
-            width="455"
-            height="1024"
-            loading="lazy"
-          />
+    <div class="unfold-grid">
+      <div class="unfold-copy">
+        <div class="unfold-tabs" role="group" aria-label="Choose a Koma Unfold view">
+          {
+            panels.map((panel, index) => (
+              <button
+                class="unfold-tab"
+                type="button"
+                data-unfold-tab={panel.id}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+                aria-controls="unfold-stage"
+              >
+                <span class="unfold-tab__index">0{index + 1}</span>
+                <span class="unfold-tab__body">
+                  <span class="unfold-tab__label">{panel.label}</span>
+                  <span class="unfold-tab__text">{panel.body}</span>
+                </span>
+                <span class="unfold-tab__mark" aria-hidden="true"></span>
+              </button>
+            ))
+          }
         </div>
-      </figure>
-      <figure class="phone phone--b">
-        <div class="screen">
-          <img
-            src="/screenshots/unfold_milestones.jpg"
-            alt="Koma Unfold milestones for 2026, a grid of earned badges including a 30 day streak, 2500 minutes, 1000 chapters, and 100 series"
-            width="455"
-            height="1024"
-            loading="lazy"
-          />
+
+        <div class="unfold-foot">
+          <span class="unfold-foot__lock">
+            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+              <path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v6.5h-9z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path>
+            </svg>
+            No upload. No account. No recap server.
+          </span>
+          <a class="tlink tlink--muted" href="#install">
+            See the release
+            <svg viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M1 6h9M6 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </a>
         </div>
-      </figure>
+      </div>
+
+      <div class="unfold-stage" id="unfold-stage" data-unfold-stage data-active="year">
+        <div class="unfold-stage__glow" aria-hidden="true"></div>
+        {
+          panels.map((panel, index) => (
+            <button
+              class="u-phone"
+              type="button"
+              data-unfold-phone={panel.id}
+              aria-label={`Show ${panel.label.toLowerCase()}`}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+            >
+              <span class="u-phone__frame">
+                <img
+                  src={panel.image}
+                  alt={panel.alt}
+                  width="449"
+                  height="1024"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                />
+              </span>
+            </button>
+          ))
+        }
+        <p class="sr-only" aria-live="polite" data-unfold-live>Showing the yearly story.</p>
+      </div>
     </div>
   </div>
 </section>
 
 <style>
   .unfold {
-    /* The decorative glow is 110% of its column and would otherwise create a
-       horizontal scrollbar between roughly 700px and 1000px. */
+    position: relative;
     overflow: hidden;
+    border-top: 1px solid var(--line);
+    background: #060507;
   }
 
-  .unfold-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  .unfold-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .unfold-bg__glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+  }
+
+  .unfold-bg__glow--one {
+    top: -28%;
+    left: -8%;
+    width: 58vw;
+    aspect-ratio: 1;
+    background: radial-gradient(circle, rgba(124, 77, 255, 0.24), transparent 64%);
+    animation: unfold-drift-one 24s ease-in-out infinite alternate;
+  }
+
+  .unfold-bg__glow--two {
+    right: -16%;
+    bottom: -34%;
+    width: 52vw;
+    aspect-ratio: 1;
+    background: radial-gradient(circle, rgba(124, 77, 255, 0.14), rgba(84, 120, 255, 0.07) 46%, transparent 68%);
+    animation: unfold-drift-two 30s ease-in-out infinite alternate;
+  }
+
+  @keyframes unfold-drift-one {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(6%, 8%, 0) scale(1.12);
+    }
+  }
+
+  @keyframes unfold-drift-two {
+    from {
+      transform: translate3d(0, 0, 0) scale(1.05);
+    }
+    to {
+      transform: translate3d(-7%, -6%, 0) scale(0.96);
+    }
+  }
+
+  .unfold-bg__year {
+    position: absolute;
+    right: -2%;
+    top: 46%;
+    font-family: var(--font-display);
+    font-size: clamp(18rem, 42vw, 44rem);
+    font-weight: 400;
+    line-height: 0.62;
+    letter-spacing: -0.09em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(247, 242, 239, 0.05);
+    user-select: none;
+  }
+
+  .unfold-bg__grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+
+  .unfold-head {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: clamp(36px, 5vw, 64px);
+  }
+
+  .unfold-head .section-head {
+    margin-bottom: 0;
+  }
+
+  .unfold-head .section-head p {
+    max-width: 52ch;
+  }
+
+  .unfold-head__side {
+    display: flex;
     align-items: center;
-    gap: clamp(36px, 5vw, 72px);
+    gap: 10px;
+    padding-top: 4px;
+    flex: none;
   }
 
-  .copy {
-    max-width: 560px;
-  }
-
-  h2 {
-    margin-top: 22px;
-  }
-
-  .lede {
-    margin-top: 22px;
-    max-width: 32em;
+  .motion-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: none;
     color: var(--ink-muted);
-    font-size: 1.0625rem;
-    line-height: 1.62;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      color 0.25s var(--ease),
+      border-color 0.25s var(--ease);
   }
 
-  .points {
+  .motion-toggle:hover {
+    color: var(--ink);
+    border-color: var(--line);
+  }
+
+  .motion-toggle:focus-visible {
+    color: var(--ink);
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 999px;
+  }
+
+  .motion-toggle__play {
+    display: none;
+  }
+
+  .unfold[data-motion='off'] .motion-toggle__play {
+    display: block;
+  }
+
+  .unfold[data-motion='off'] .motion-toggle__pause {
+    display: none;
+  }
+
+  .unfold[data-motion='off'] .unfold-bg__glow {
+    animation-play-state: paused;
+  }
+
+  .unfold-grid {
+    position: relative;
+    z-index: 2;
     display: grid;
-    gap: 22px;
-    margin-top: 40px;
-    padding-top: 32px;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+
+  .unfold-copy {
+    max-width: 540px;
+  }
+
+  .unfold-tabs {
+    display: grid;
     border-top: 1px solid var(--line);
   }
 
-  .points li {
+  .unfold-tab {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 22px;
+    align-items: start;
+    gap: 16px;
+    padding: 20px 18px 20px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    transition: padding 0.35s var(--ease), background-color 0.35s var(--ease);
+  }
+
+  .unfold-tab::before {
+    content: '';
+    position: absolute;
+    left: -14px;
+    top: 18px;
+    bottom: 18px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.4s var(--ease);
+  }
+
+  .unfold-tab[aria-pressed='true'] {
+    padding-left: 14px;
+    padding-right: 0;
+    background: linear-gradient(90deg, rgba(124, 77, 255, 0.07), transparent 72%);
+  }
+
+  .unfold-tab[aria-pressed='true']::before {
+    transform: scaleY(1);
+  }
+
+  .unfold-tab__index {
+    padding-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    transition: color 0.3s var(--ease);
+  }
+
+  .unfold-tab[aria-pressed='true'] .unfold-tab__index {
+    color: var(--ink);
+  }
+
+  .unfold-tab__body {
     display: grid;
     gap: 5px;
   }
 
-  .points p {
+  .unfold-tab__label {
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
     color: var(--ink-muted);
-    font-size: 0.9375rem;
-    line-height: 1.6;
-    max-width: 34em;
+    transition: color 0.3s var(--ease);
   }
 
-  .visual {
+  .unfold-tab[aria-pressed='true'] .unfold-tab__label,
+  .unfold-tab:hover .unfold-tab__label {
+    color: var(--ink);
+  }
+
+  .unfold-tab__text {
+    max-width: 44ch;
+    color: var(--ink-muted);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    transition: color 0.3s var(--ease);
+  }
+
+  .unfold-tab[aria-pressed='true'] .unfold-tab__text {
+    color: var(--ink-muted);
+  }
+
+  .unfold-tab__mark {
     position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 18px;
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    transition:
+      border-color 0.3s var(--ease),
+      background-color 0.3s var(--ease);
   }
 
-  .glow {
+  .unfold-tab__mark::after {
+    content: '';
     position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 110%;
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(circle at 50% 50%, rgba(124, 77, 255, 0.16), transparent 62%);
-    filter: blur(30px);
-    pointer-events: none;
+    inset: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: scale(0);
+    transition: transform 0.3s var(--ease);
   }
 
-  .phone {
+  .unfold-tab[aria-pressed='true'] .unfold-tab__mark {
+    border-color: var(--accent-line);
+  }
+
+  .unfold-tab[aria-pressed='true'] .unfold-tab__mark::after {
+    transform: scale(1);
+  }
+
+  .unfold-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+
+  .unfold-foot__lock {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-faint);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+  }
+
+  /* --- phone stage ------------------------------------------------------- */
+
+  .unfold-stage {
     position: relative;
-    width: min(196px, 32vw);
+    align-self: stretch;
+    min-height: clamp(460px, 46vw, 640px);
+  }
+
+  .unfold-stage__glow {
+    position: absolute;
+    inset: 4% 8% 2%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(124, 77, 255, 0.2), transparent 66%);
+    filter: blur(34px);
+  }
+
+  .u-phone {
+    position: absolute;
     margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transform-origin: center;
+    transition:
+      left 0.75s var(--ease-out),
+      top 0.75s var(--ease-out),
+      width 0.75s var(--ease-out),
+      opacity 0.55s var(--ease),
+      filter 0.55s var(--ease),
+      z-index 0s 0.35s;
+    will-change: left, top, width;
+  }
+
+  .u-phone__frame {
+    display: block;
     padding: 6px;
-    border: 1px solid rgba(247, 242, 239, 0.15);
-    border-radius: 26px;
-    background: linear-gradient(160deg, #23252b, #0a0b0d 42%, #101115);
+    border: 1px solid rgba(247, 242, 239, 0.16);
+    border-radius: 34px;
+    background: linear-gradient(155deg, #2b2c32, #09090b 40%, #131419);
     box-shadow:
-      0 1px 0 rgba(247, 242, 239, 0.09) inset,
-      0 26px 56px -22px rgba(0, 0, 0, 0.95);
+      inset 0 1px 0 rgba(247, 242, 239, 0.16),
+      0 40px 80px -34px rgba(0, 0, 0, 0.95);
   }
 
-  .phone--a {
-    transform: translateY(-22px);
-  }
-
-  .phone--b {
-    transform: translateY(22px);
-  }
-
-  .screen {
-    overflow: hidden;
-    border-radius: 20px;
+  .u-phone img {
+    width: 100%;
+    height: auto;
+    border-radius: 27px;
     background: #050505;
   }
 
-  .screen img {
-    width: 100%;
-    height: auto;
+  .u-phone[data-unfold-phone='year'] {
+    left: 1%;
+    top: 17%;
+    width: 27%;
+    z-index: 1;
+    opacity: 0.45;
+    filter: saturate(0.8) brightness(0.72);
   }
 
-  @media (max-width: 900px) {
-    .unfold-inner {
+  .u-phone[data-unfold-phone='month'] {
+    left: 32%;
+    top: 0;
+    width: 39%;
+    z-index: 3;
+    opacity: 1;
+  }
+
+  .u-phone[data-unfold-phone='mile'] {
+    left: 74%;
+    top: 17%;
+    width: 27%;
+    z-index: 1;
+    opacity: 0.45;
+    filter: saturate(0.8) brightness(0.72);
+  }
+
+  .unfold-stage[data-active='year'] .u-phone[data-unfold-phone='year'],
+  .unfold-stage[data-active='month'] .u-phone[data-unfold-phone='month'],
+  .unfold-stage[data-active='mile'] .u-phone[data-unfold-phone='mile'] {
+    left: 29%;
+    top: 0;
+    width: 42%;
+    z-index: 4;
+    opacity: 1;
+    filter: none;
+  }
+
+  .unfold-stage[data-active='year'] .u-phone[data-unfold-phone='month'],
+  .unfold-stage[data-active='month'] .u-phone[data-unfold-phone='year'] {
+    left: 0;
+    top: 16%;
+    width: 27%;
+    z-index: 1;
+    opacity: 0.45;
+    filter: saturate(0.8) brightness(0.72);
+  }
+
+  .unfold-stage[data-active='year'] .u-phone[data-unfold-phone='mile'],
+  .unfold-stage[data-active='month'] .u-phone[data-unfold-phone='mile'],
+  .unfold-stage[data-active='mile'] .u-phone[data-unfold-phone='month'] {
+    left: 73%;
+    top: 16%;
+    width: 27%;
+    z-index: 1;
+    opacity: 0.45;
+    filter: saturate(0.8) brightness(0.72);
+  }
+
+  .unfold-stage[data-active='mile'] .u-phone[data-unfold-phone='year'] {
+    left: 0;
+    top: 16%;
+    width: 27%;
+    z-index: 1;
+    opacity: 0.45;
+    filter: saturate(0.8) brightness(0.72);
+  }
+
+  .u-phone:hover {
+    filter: brightness(1.08);
+  }
+
+  .u-phone:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 5px;
+    border-radius: 36px;
+  }
+
+  @media (max-width: 1000px) {
+    .unfold-head {
+      flex-direction: column;
+    }
+
+    .unfold-head__side {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .unfold-grid {
       grid-template-columns: 1fr;
+      gap: 40px;
     }
 
-    .visual {
-      margin-top: 8px;
+    .unfold-copy {
+      max-width: 640px;
     }
 
-    .phone {
-      width: min(150px, 38vw);
+    .unfold-stage {
+      min-height: 0;
+      aspect-ratio: 1 / 0.98;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .unfold-head__side {
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .unfold-tab {
+      grid-template-columns: auto minmax(0, 1fr) 18px;
+      gap: 12px;
+    }
+
+    .unfold-stage {
+      width: calc(100% + var(--gutter) * 2);
+      margin-inline: calc(var(--gutter) * -1);
+      aspect-ratio: 1 / 1.33;
+    }
+
+    .u-phone[data-unfold-phone='year'],
+    .u-phone[data-unfold-phone='mile'],
+    .unfold-stage[data-active='year'] .u-phone[data-unfold-phone='month'],
+    .unfold-stage[data-active='month'] .u-phone[data-unfold-phone='year'],
+    .unfold-stage[data-active='year'] .u-phone[data-unfold-phone='mile'],
+    .unfold-stage[data-active='month'] .u-phone[data-unfold-phone='mile'],
+    .unfold-stage[data-active='mile'] .u-phone[data-unfold-phone='month'],
+    .unfold-stage[data-active='mile'] .u-phone[data-unfold-phone='year'] {
+      width: 21%;
+      top: 15%;
+      opacity: 0.3;
+    }
+
+    .unfold-stage[data-active='year'] .u-phone[data-unfold-phone='year'],
+    .unfold-stage[data-active='month'] .u-phone[data-unfold-phone='month'],
+    .unfold-stage[data-active='mile'] .u-phone[data-unfold-phone='mile'] {
+      left: 21%;
+      top: 0;
+      width: 58%;
+    }
+
+    .u-phone__frame {
+      padding: 4px;
+      border-radius: 26px;
+    }
+
+    .u-phone img {
+      border-radius: 21px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .unfold-bg__glow {
+      animation: none;
+    }
+
+    .motion-toggle {
+      display: none;
     }
   }
 </style>

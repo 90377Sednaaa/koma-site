@@ -1,0 +1,333 @@
+---
+const exits = [
+  {
+    name: 'AniList sync',
+    body: 'Progress and scores, only after you connect your account. Disconnecting deletes the stored token.',
+    tag: 'OAuth',
+  },
+  {
+    name: 'A backup file',
+    body: 'A .tachibk export you choose to save or share. Koma never uploads it, and where it goes is up to you.',
+    tag: '.tachibk',
+  },
+  {
+    name: 'An update check',
+    body: 'A request to GitHub’s public API for a newer release. It carries no library data and no account.',
+    tag: 'GitHub API',
+  },
+];
+---
+
+<section class="section local" id="privacy">
+  <div class="local-bg" aria-hidden="true">
+    <span class="local-bg__zero">0</span>
+    <div class="local-bg__ring"></div>
+  </div>
+
+  <div class="wrap local-grid">
+    <div class="local-copy">
+      <p class="eyebrow"><span class="index">04</span> — Local first</p>
+      <h2>There is no Koma<br /><em>server.</em></h2>
+      <p class="lede">
+        Your library, reading history, bookmarks, and downloads are written to a SQLite database in
+        the app’s private storage. There is no account system and no analytics service to send them
+        to.
+      </p>
+
+      <div class="local-actions">
+        <a class="btn btn--secondary" href="/privacy/">
+          Read the privacy note
+          <svg class="btn__arrow" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M1 6h9M6 2l4 4-4 4" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </a>
+        <span class="local-site-note">This site sets no cookies and runs no analytics.</span>
+      </div>
+    </div>
+
+    <div class="exits">
+      <div class="exits-head">
+        <span class="exits-head__label">Leaves the device</span>
+        <span class="exits-head__value">only when you ask</span>
+      </div>
+
+      <ol class="exits-list">
+        {
+          exits.map((exit, index) => (
+            <li class="exit" data-spotlight>
+              <span class="exit__rail" aria-hidden="true">
+                <i></i>
+              </span>
+              <div class="exit__body">
+                <div class="exit__top">
+                  <h3>{exit.name}</h3>
+                  <span class="exit__tag">{exit.tag}</span>
+                </div>
+                <p>{exit.body}</p>
+              </div>
+              <span class="exit__index" aria-hidden="true">0{index + 1}</span>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="exits-foot">
+        <span class="exits-foot__dot" aria-hidden="true"></span>
+        Extensions are third-party code. Koma verifies an APK’s signing certificate before it runs,
+        but cannot see the traffic an extension makes.
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .local {
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid var(--line);
+    background: #08080a;
+  }
+
+  .local-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .local-bg__zero {
+    position: absolute;
+    left: -4%;
+    bottom: -32%;
+    font-family: var(--font-display);
+    font-size: clamp(28rem, 58vw, 62rem);
+    font-weight: 400;
+    line-height: 0.7;
+    letter-spacing: -0.1em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(247, 242, 239, 0.045);
+    user-select: none;
+  }
+
+  .local-bg__ring {
+    position: absolute;
+    right: 8%;
+    top: 50%;
+    width: min(520px, 42vw);
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+    border: 1px solid rgba(124, 77, 255, 0.12);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 70px rgba(124, 77, 255, 0.022),
+      0 0 0 140px rgba(124, 77, 255, 0.012);
+  }
+
+  .local-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(40px, 6vw, 100px);
+    align-items: center;
+  }
+
+  .local-copy {
+    max-width: 500px;
+  }
+
+  .local-copy h2 {
+    margin-top: 22px;
+  }
+
+  .local-copy .lede {
+    margin-top: 24px;
+  }
+
+  .local-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    margin-top: 34px;
+  }
+
+  .local-site-note {
+    max-width: 22ch;
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    line-height: 1.7;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* --- exits ------------------------------------------------------------- */
+
+  .exits {
+    position: relative;
+    padding: 26px 28px 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, rgba(247, 242, 239, 0.035), rgba(247, 242, 239, 0.006));
+    backdrop-filter: blur(8px);
+  }
+
+  .exits-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .exits-head__label {
+    color: var(--ink-muted);
+  }
+
+  .exits-head__value {
+    color: var(--ink);
+  }
+
+  .exits-list {
+    display: grid;
+  }
+
+  .exit {
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 14px;
+    padding-block: 20px;
+    border-bottom: 1px solid var(--line);
+    transition: background-color 0.3s var(--ease);
+  }
+
+  .exit:hover {
+    background: rgba(247, 242, 239, 0.018);
+  }
+
+  .exit__rail {
+    position: relative;
+    display: block;
+    width: 1px;
+    margin-left: 13px;
+    background: var(--line-strong);
+  }
+
+  .exit__rail i {
+    position: absolute;
+    left: -3.5px;
+    top: 7px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: #08080a;
+    transition:
+      border-color 0.3s var(--ease),
+      background-color 0.3s var(--ease),
+      box-shadow 0.3s var(--ease);
+  }
+
+  .exit:hover .exit__rail i {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .exit__top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .exit h3 {
+    font-size: 1.0625rem;
+    letter-spacing: -0.02em;
+  }
+
+  .exit__tag {
+    padding: 2px 7px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
+  }
+
+  .exit p {
+    max-width: 50ch;
+    margin-top: 6px;
+    color: var(--ink-muted);
+    font-size: 0.875rem;
+    line-height: 1.58;
+  }
+
+  .exit__index {
+    padding-top: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+  }
+
+  .exits-foot {
+    display: flex;
+    gap: 10px;
+    padding-top: 16px;
+    color: var(--ink-faint);
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+
+  .exits-foot__dot {
+    flex: none;
+    width: 4px;
+    height: 4px;
+    margin-top: 0.56em;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+
+  @media (max-width: 960px) {
+    .local-grid {
+      grid-template-columns: 1fr;
+      gap: 44px;
+    }
+
+    .local-copy {
+      max-width: 640px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .exits {
+      padding: 20px 18px;
+    }
+
+    .exits-head {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .exit {
+      grid-template-columns: 24px minmax(0, 1fr);
+    }
+
+    .exit__index {
+      display: none;
+    }
+
+    .exits-foot {
+      font-size: 0.6875rem;
+    }
+  }
+</style>

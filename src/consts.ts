@@ -17,8 +17,9 @@ export const SITE = {
 } as const;
 
 export const NAV = [
-  { label: 'Features', href: '/#features' },
   { label: 'Unfold', href: '/#unfold' },
+  { label: 'Reader', href: '/#reader' },
+  { label: 'Privacy', href: '/#privacy' },
   { label: 'Install', href: '/#install' },
   { label: 'FAQ', href: '/#faq' },
 ] as const;

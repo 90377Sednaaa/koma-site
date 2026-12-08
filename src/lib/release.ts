@@ -46,8 +46,8 @@ function fallback(): Release {
 
 /**
  * Resolved once at build time. A release does not trigger a site rebuild, so the
- * page also refreshes this in the browser — see the inline script in
- * DownloadPanel.astro. Never throws: a rate-limited or offline build must still
+ * page also refreshes this in the browser — see the release block in
+ * src/scripts/site.ts. Never throws: a rate-limited or offline build must still
  * produce a deployable site.
  */
 export async function getLatestRelease(): Promise<Release> {

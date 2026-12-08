@@ -25,3 +25,8 @@ pnpm-debug.log*
 
 # local screenshot output (playwright verification)
 .shots/
+shots/
+
+# local design-tool scratch output
+.taste-skill/
+public/assets/

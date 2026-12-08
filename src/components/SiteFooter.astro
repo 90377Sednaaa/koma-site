@@ -2,132 +2,346 @@
 import { SITE, NAV } from '../consts';
 
 const year = new Date().getFullYear();
+
+const columns = [
+  {
+    title: 'Product',
+    links: NAV.map((item) => ({ label: item.label, href: item.href })),
+  },
+  {
+    title: 'Project',
+    links: [
+      { label: 'Source code', href: SITE.repoUrl, external: true },
+      { label: 'Releases', href: SITE.releasesUrl, external: true },
+      { label: 'Issues', href: SITE.issuesUrl, external: true },
+      { label: SITE.license, href: SITE.licenseUrl, external: true },
+    ],
+  },
+  {
+    title: 'Site',
+    links: [
+      { label: 'Privacy note', href: '/privacy/' },
+      { label: 'Install', href: '/#install' },
+    ],
+  },
+];
 ---
 
 <footer class="foot">
-  <div class="wrap">
-    <div class="foot-top">
-      <div class="foot-brand">
-        <a href="/" class="brand" aria-label={`${SITE.name} home`}>
-          <img src="/logo/koma_mark.svg" alt="" width="34" height="24" aria-hidden="true" />
-          <span>Koma</span>
-        </a>
-        <p>{SITE.tagline}</p>
-      </div>
-
-      <div class="cols">
-        <div class="col">
-          <h4>Product</h4>
-          {NAV.map((item) => <a href={item.href}>{item.label}</a>)}
-        </div>
-        <div class="col">
-          <h4>Project</h4>
-          <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">Source</a>
-          <a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">Releases</a>
-          <a href={SITE.issuesUrl} target="_blank" rel="noopener noreferrer">Issues</a>
-          <a href={SITE.licenseUrl} target="_blank" rel="noopener noreferrer">{SITE.license}</a>
-        </div>
-        <div class="col">
-          <h4>Legal</h4>
-          <a href="/privacy/">Privacy</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="foot-bottom">
-      <p>&copy; {year} {SITE.name}. Licensed {SITE.license}.</p>
-      <p class="disclaimer">
-        Koma hosts no content and ships with no content sources. It is not affiliated with, endorsed
-        by, or connected to any publisher, scanlation group, or streaming service.
+  <div class="wrap foot-top">
+    <div class="foot-brand">
+      <a class="foot-brand__mark" href="/" aria-label={`${SITE.name} home`}>
+        <img src="/logo/koma_mark.svg" alt="" width="34" height="24" />
+        <span>Koma</span>
+      </a>
+      <p class="foot-brand__copy">
+        A local-first manga and comic reader for Android. Free, open source, and entirely on your
+        device.
       </p>
+      <div class="foot-brand__actions">
+        <a class="btn btn--primary" href="/#install">
+          Download the APK
+          <svg class="btn__arrow" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M1 6h9M6 2l4 4-4 4" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </a>
+        <a class="btn btn--secondary" href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">
+          View the source
+        </a>
+      </div>
     </div>
+
+    <nav class="foot-cols" aria-label="Footer">
+      {
+        columns.map((column) => (
+          <div class="foot-col">
+            <p class="foot-col__title">{column.title}</p>
+            <ul>
+              {column.links.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    target={link.external ? '_blank' : undefined}
+                    rel={link.external ? 'noopener noreferrer' : undefined}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
   </div>
+
+  <div class="wrap foot-legal">
+    <p class="foot-legal__copy">&copy; {year} {SITE.name} · {SITE.license}</p>
+    <p class="foot-legal__note">
+      Koma hosts no content, ships with no built-in sources, and starts with an empty extension
+      repository list. This site does not host, link to, or recommend any manga, comic, or scanlation
+      source.
+    </p>
+    <a class="foot-legal__top" href="#top">
+      Back to top
+      <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+        <path d="M6 10V2M2 6l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </a>
+  </div>
+
+  <a class="mega" href="#top" data-mega aria-label="Koma — back to the top of the page">
+    <span class="mega__word" data-mega-word aria-hidden="true">KOMA</span>
+    <span class="mega__fill" aria-hidden="true">KOMA</span>
+  </a>
 </footer>
 
 <style>
   .foot {
+    position: relative;
+    overflow: hidden;
     border-top: 1px solid var(--line);
-    padding-block: 64px 40px;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(124, 77, 255, 0.09), transparent 70%),
+      #060507;
   }
 
   .foot-top {
-    display: flex;
-    justify-content: space-between;
-    gap: 48px;
-    flex-wrap: wrap;
-    padding-bottom: 52px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.35fr);
+    gap: clamp(44px, 7vw, 110px);
+    padding-block: clamp(56px, 8vw, 92px) clamp(40px, 5vw, 64px);
   }
 
-  .brand {
+  .foot-brand {
+    max-width: 420px;
+  }
+
+  .foot-brand__mark {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
     font-size: 1.375rem;
-    font-weight: 600;
-    letter-spacing: -0.03em;
+    font-weight: 500;
+    letter-spacing: -0.045em;
   }
 
-  .foot-brand p {
-    margin-top: 12px;
+  .foot-brand__mark img {
+    width: 34px;
+    height: auto;
+  }
+
+  .foot-brand__copy {
+    margin-top: 16px;
     color: var(--ink-muted);
     font-size: 0.9375rem;
+    line-height: 1.62;
   }
 
-  .cols {
+  .foot-brand__actions {
     display: flex;
-    gap: 72px;
     flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
   }
 
-  .col {
+  .foot-cols {
     display: grid;
-    align-content: start;
-    gap: 11px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
   }
 
-  .col h4 {
-    margin-bottom: 3px;
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
+  .foot-col__title {
+    margin: 0 0 16px;
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    font-weight: 400;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
     color: var(--ink-faint);
   }
 
-  .col a {
-    font-size: 0.875rem;
-    color: var(--ink-muted);
-    transition: color 0.18s var(--ease);
+  .foot-col ul {
+    display: grid;
+    gap: 2px;
   }
 
-  .col a:hover {
+  .foot-col a {
+    display: inline-block;
+    padding-block: 6px;
+    color: var(--ink-muted);
+    font-size: 0.875rem;
+    transition: color 0.25s var(--ease);
+  }
+
+  .foot-col a:hover {
     color: var(--ink);
   }
 
-  .foot-bottom {
+  .foot-legal {
     display: flex;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 32px;
+    gap: 24px 40px;
     flex-wrap: wrap;
-    padding-top: 26px;
+    padding-top: 24px;
+    padding-bottom: 28px;
     border-top: 1px solid var(--line);
-    font-size: 0.75rem;
-    color: var(--ink-faint);
   }
 
-  .disclaimer {
-    max-width: 620px;
-    text-align: right;
+  .foot-legal__copy,
+  .foot-legal__top {
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+
+  .foot-legal__note {
+    max-width: 58ch;
+    color: var(--ink-faint);
+    font-size: 0.6875rem;
     line-height: 1.6;
   }
 
-  @media (max-width: 720px) {
-    .cols {
+  .foot-legal__top {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: color 0.25s var(--ease);
+  }
+
+  .foot-legal__top:hover {
+    color: var(--ink);
+  }
+
+  /* --- the huge wordmark ------------------------------------------------ */
+
+  .mega {
+    position: relative;
+    display: grid;
+    padding-inline: var(--gutter);
+    padding-top: clamp(18px, 3vw, 40px);
+    font-family: var(--font-display);
+    font-size: var(--mega-size, clamp(5.5rem, 32vw, 32rem));
+    font-weight: 500;
+    line-height: 0.72;
+    letter-spacing: -0.07em;
+    text-align: center;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  .mega__word,
+  .mega__fill {
+    grid-area: 1 / 1;
+    justify-self: center;
+    display: block;
+    white-space: nowrap;
+  }
+
+  .mega__word {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(247, 242, 239, 0.22);
+    transition: -webkit-text-stroke-color 0.4s var(--ease);
+  }
+
+  .mega__fill {
+    color: var(--ink);
+    opacity: 0;
+    -webkit-mask-image: radial-gradient(
+      circle 260px at var(--mx, 50%) var(--my, 60%),
+      #000 0%,
+      rgba(0, 0, 0, 0.72) 38%,
+      transparent 72%
+    );
+    mask-image: radial-gradient(
+      circle 260px at var(--mx, 50%) var(--my, 60%),
+      #000 0%,
+      rgba(0, 0, 0, 0.72) 38%,
+      transparent 72%
+    );
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease);
+  }
+
+  .mega:hover .mega__word,
+  .mega:focus-visible .mega__word {
+    -webkit-text-stroke-color: rgba(247, 242, 239, 0.34);
+  }
+
+  .mega:hover .mega__fill,
+  .mega:focus-visible .mega__fill {
+    opacity: 1;
+  }
+
+  .mega:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .mega:focus-visible .mega__word {
+    -webkit-text-stroke-color: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .foot-top {
+      grid-template-columns: 1fr;
       gap: 44px;
     }
 
-    .disclaimer {
-      text-align: left;
+    .foot-brand {
+      max-width: 620px;
+    }
+
+    .foot-legal__note {
+      order: 3;
+      flex-basis: 100%;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .foot-cols {
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    .foot-col:last-child {
+      grid-column: span 2;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .foot-col:last-child .foot-col__title {
+      display: none;
+    }
+
+    .foot-col:last-child ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 18px;
+    }
+
+    .foot-legal {
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mega {
+      padding-top: 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mega__word,
+    .mega__fill {
+      transition: none;
     }
   }
 </style>

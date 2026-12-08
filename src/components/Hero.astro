@@ -8,9 +8,10 @@ interface Props {
 
 const { release } = Astro.props;
 const apk = findApk(release.assets, 'arm64-v8a');
-const size = apk ? formatSize(apk.size) : '';
+const size = apk && apk.size ? formatSize(apk.size) : '—';
+const downloadHref = apk?.url ?? `${SITE.releasesUrl}/latest`;
 
-const claims = [
+const zeros = [
   { value: '0', label: 'accounts' },
   { value: '0', label: 'ads' },
   { value: '0', label: 'telemetry' },
@@ -18,302 +19,612 @@ const claims = [
 ];
 ---
 
-<section class="hero">
-  <div class="grid-bg" aria-hidden="true"></div>
-  <div class="wrap hero-inner">
-    <div class="copy">
-      <p class="eyebrow">Local-first · Android {SITE.minAndroid}+ · Open source</p>
+<section class="hero" id="top" data-hero data-enter>
+  <div class="hero-field" aria-hidden="true">
+    <div class="hero-field__grid"></div>
+    <div class="hero-field__glow"></div>
+  </div>
 
-      <h1>Your manga,<br />your library.</h1>
-
-      <p class="lede">
-        Koma is a manga and comic reader that keeps everything on your device. Read local
-        archives, import your Mihon backup, download chapters for the commute — with no account,
-        no server, and nothing watching what you read.
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="hero-kicker">
+        <span class="hero-kicker__dot" aria-hidden="true"></span>
+        Local-first manga reader
+        <span class="hero-kicker__sep" aria-hidden="true"></span>
+        Android {SITE.minAndroid}+
       </p>
 
-      <div class="cta">
-        <a class="btn btn--primary" href={apk?.url ?? `${SITE.releasesUrl}/latest`}>
+      <h1 class="hero-title">
+        <span class="hero-line"><span>Your manga,</span></span>
+        <span class="hero-line">
+          <span>your <em>library</em><i class="hero-dot" aria-hidden="true"></i></span>
+        </span>
+      </h1>
+
+      <p class="hero-lead">
+        Open the <code>.cbz</code>, <code>.zip</code>, or folder you already own. Every page,
+        bookmark, and download stays on your phone — no account, no catalogue, no server.
+      </p>
+
+      <div class="btn-row hero-actions">
+        <a
+          class="btn btn--primary btn--lg"
+          href={downloadHref}
+          data-download="arm64-v8a"
+          data-magnetic
+        >
           Download for Android
-          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-            <path
-              d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"></path>
+          <svg class="btn__arrow" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M1 6h9M6 2l4 4-4 4" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
           </svg>
         </a>
-        <a class="btn btn--ghost" href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">
-          All builds
+        <a class="btn btn--secondary btn--lg" href="#unfold" data-magnetic>
+          Explore Koma Unfold
         </a>
       </div>
 
-      <p class="fineprint">
-        <span class="tag" data-version>{release.tag}</span>
-        {size && <span class="sep">{size}</span>}
-        <span class="sep abi">arm64-v8a</span>
-        <span class="sep">Android {SITE.minAndroid}+</span>
-        <a class="sep" href="/#install">other ABIs</a>
+      <p class="hero-fact">
+        <span class="hero-fact__tag" data-version>{release.tag}</span>
+        <span data-size="arm64-v8a">{size}</span>
+        <span class="hero-fact__sep" aria-hidden="true"></span>
+        <span>arm64-v8a</span>
+        <span class="hero-fact__sep" aria-hidden="true"></span>
+        <span>Android {SITE.minAndroid}+</span>
+        <span class="hero-fact__sep" aria-hidden="true"></span>
+        <a href="#install">All builds</a>
       </p>
-
-      <ul class="claims">
-        {
-          claims.map((claim) => (
-            <li>
-              <strong>{claim.value}</strong>
-              <span>{claim.label}</span>
-            </li>
-          ))
-        }
-      </ul>
     </div>
 
-    <div class="visual">
-      <div class="glow" aria-hidden="true"></div>
-      <figure class="phone">
-        <div class="screen">
+    <div class="hero-stage" data-parallax-stage aria-label="Koma on a phone">
+      <div class="hero-stage__glow" aria-hidden="true"></div>
+
+      <figure class="phone phone--back" data-depth="0.35">
+        <div class="phone__frame">
           <img
             src="/screenshots/unfold_yearly.jpg"
-            alt="Koma Unfold year-in-review screen showing the 2026 recap, 1559 chapters across 146 series"
-            width="455"
+            alt="Koma Unfold's 2026 yearly recap, opening with the line Your year in panels"
+            width="449"
             height="1024"
-            loading="eager"
+            fetchpriority="low"
+          />
+        </div>
+      </figure>
+
+      <figure class="phone phone--main" data-depth="1">
+        <div class="phone__frame">
+          <img
+            src="/screenshots/home.webp"
+            alt="Koma's home screen showing Continue Reading shelves with local manga covers"
+            width="760"
+            height="1735"
             fetchpriority="high"
           />
         </div>
       </figure>
-      <p class="caption"><span class="dot"></span>Koma Unfold · your year in panels</p>
+
+      <figure class="phone phone--side" data-depth="0.65">
+        <div class="phone__frame">
+          <img
+            src="/screenshots/title.webp"
+            alt="Koma's title screen for Kokoro no Program, with its cover, genres, AniList score and chapter list"
+            width="760"
+            height="1735"
+          />
+        </div>
+      </figure>
+
+      <div class="hero-stage__floor" aria-hidden="true"></div>
     </div>
+  </div>
+
+  <div class="wrap">
+    <ul class="hero-zeros" aria-label="What Koma never asks for">
+      {
+        zeros.map((item) => (
+          <li>
+            <span class="hero-zeros__value">{item.value}</span>
+            <span class="hero-zeros__label">{item.label}</span>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </section>
 
 <style>
   .hero {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 80px);
+    padding-block: clamp(36px, 5vh, 64px) 0;
     overflow: hidden;
-    padding-block: clamp(56px, 8vw, 96px) clamp(64px, 8vw, 104px);
-    border-bottom: 1px solid var(--line);
   }
 
-  .grid-bg {
+  .hero-field {
     position: absolute;
-    inset: -1px;
-    background-image:
-      linear-gradient(to right, var(--line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-    background-size: 92px 92px;
-    -webkit-mask-image: radial-gradient(ellipse 70% 62% at 50% 0%, #000 0%, transparent 74%);
-    mask-image: radial-gradient(ellipse 70% 62% at 50% 0%, #000 0%, transparent 74%);
-    opacity: 0.75;
+    inset: 0;
     pointer-events: none;
   }
 
-  .hero-inner {
+  .hero-field__grid {
+    position: absolute;
+    inset: -20% -20% 0;
+    background-image:
+      linear-gradient(to right, rgba(247, 242, 239, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(247, 242, 239, 0.045) 1px, transparent 1px);
+    background-size: 96px 96px;
+    mask-image: radial-gradient(ellipse 62% 58% at 68% 12%, #000 0%, transparent 68%);
+    -webkit-mask-image: radial-gradient(ellipse 62% 58% at 68% 12%, #000 0%, transparent 68%);
+    opacity: 0.7;
+  }
+
+  .hero-field__glow {
+    position: absolute;
+    top: -32%;
+    right: -8%;
+    width: min(900px, 80vw);
+    aspect-ratio: 1;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(124, 77, 255, 0.2), transparent 58%),
+      radial-gradient(circle at 38% 62%, rgba(255, 96, 120, 0.08), transparent 55%);
+    filter: blur(50px);
+    animation: breathe 12s ease-in-out infinite alternate;
+  }
+
+  @keyframes breathe {
+    from {
+      transform: scale(1) translate3d(0, 0, 0);
+      opacity: 0.85;
+    }
+    to {
+      transform: scale(1.08) translate3d(-2%, 3%, 0);
+      opacity: 1;
+    }
+  }
+
+  .hero-grid {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
     align-items: center;
-    gap: clamp(32px, 5vw, 72px);
+    gap: clamp(24px, 3vw, 56px);
+    flex: 1;
+    padding-bottom: clamp(28px, 4vh, 56px);
   }
 
-  .copy {
-    max-width: 620px;
+  .hero-copy {
+    position: relative;
+    z-index: 2;
+    max-width: 640px;
+    padding-block: 12px;
   }
 
-  h1 {
-    margin-top: 22px;
-  }
-
-  .lede {
-    margin-top: 24px;
-    max-width: 30em;
+  .hero-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
     color: var(--ink-muted);
-    font-size: clamp(1rem, 1.6vw, 1.0625rem);
+  }
+
+  .hero-kicker__dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .hero-kicker__sep {
+    width: 18px;
+    height: 1px;
+    background: var(--line-strong);
+  }
+
+  .hero-title {
+    margin-top: clamp(22px, 3.5vh, 36px);
+    font-size: clamp(3.2rem, 6.2vw, 6.1rem);
+    line-height: 0.9;
+    letter-spacing: -0.055em;
+  }
+
+  .hero-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+  }
+
+  .hero-line > span {
+    display: block;
+    transform: translateY(112%);
+    animation: hero-rise 1s var(--ease-out) 0.08s forwards;
+  }
+
+  .hero-line:nth-child(2) > span {
+    animation-delay: 0.16s;
+  }
+
+  .hero-line em {
+    position: relative;
+    font-size: 1.02em;
+  }
+
+  .hero-dot {
+    display: inline-block;
+    width: 0.095em;
+    height: 0.095em;
+    margin-left: 0.04em;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: 0.04em;
+  }
+
+  .hero-lead {
+    max-width: 40ch;
+    margin-top: clamp(20px, 3vh, 30px);
+    color: var(--ink-muted);
+    font-size: clamp(1rem, 1.35vw, 1.125rem);
     line-height: 1.62;
+    opacity: 0;
+    animation: hero-soft 0.8s var(--ease-out) 0.42s forwards;
   }
 
-  .cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 34px;
+  .hero-lead code {
+    padding: 1px 5px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: rgba(247, 242, 239, 0.035);
+    color: var(--ink-dim);
+    font-size: 0.82em;
   }
 
-  .fineprint {
+  .hero-actions {
+    margin-top: clamp(24px, 3.5vh, 34px);
+    opacity: 0;
+    animation: hero-soft 0.8s var(--ease-out) 0.54s forwards;
+  }
+
+  .hero-fact {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 0;
+    gap: 7px;
     margin-top: 18px;
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
     color: var(--ink-faint);
+    opacity: 0;
+    animation: hero-soft 0.8s var(--ease-out) 0.62s forwards;
   }
 
-  .sep::before {
-    content: '·';
-    margin-inline: 10px;
-    color: rgba(247, 242, 239, 0.22);
-  }
-
-  .tag {
-    padding: 3px 9px;
+  .hero-fact__tag {
+    padding: 3px 8px;
     border: 1px solid var(--line);
     border-radius: 999px;
     color: var(--ink-muted);
-    font-weight: 500;
-    letter-spacing: 0.01em;
   }
 
-  .fineprint a {
+  .hero-fact__sep {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+
+  .hero-fact a {
     color: var(--ink-muted);
     text-decoration: underline;
     text-decoration-color: rgba(247, 242, 239, 0.22);
     text-underline-offset: 3px;
+    transition: color 0.2s var(--ease);
   }
 
-  .fineprint a:hover {
+  .hero-fact a:hover {
     color: var(--ink);
   }
 
-  .claims {
+  @keyframes hero-rise {
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes hero-soft {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* --- stage ------------------------------------------------------------- */
+
+  .hero-stage {
+    position: relative;
+    z-index: 1;
+    align-self: stretch;
+    min-height: clamp(420px, 62vh, 620px);
+    opacity: 0;
+    animation: stage-in 1.2s var(--ease-out) 0.28s forwards;
+  }
+
+  .hero-stage__glow {
+    position: absolute;
+    inset: 8% 2% 6%;
+    background:
+      radial-gradient(ellipse at 55% 44%, rgba(124, 77, 255, 0.16), transparent 62%),
+      radial-gradient(ellipse at 30% 70%, rgba(255, 96, 120, 0.06), transparent 60%);
+    filter: blur(30px);
+  }
+
+  .hero-stage__floor {
+    position: absolute;
+    left: 12%;
+    right: 6%;
+    bottom: 4%;
+    height: 16%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.75), transparent 70%);
+    filter: blur(20px);
+  }
+
+  @keyframes stage-in {
+    from {
+      opacity: 0;
+      transform: translateY(28px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .phone {
+    position: absolute;
+    margin: 0;
+    transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+    transition: transform 0.9s var(--ease-out);
+    will-change: transform;
+  }
+
+  .phone__frame {
+    padding: 7px;
+    border: 1px solid rgba(247, 242, 239, 0.17);
+    border-radius: 36px;
+    background: linear-gradient(155deg, #2b2c32, #09090b 38%, #131419);
+    box-shadow:
+      inset 0 1px 0 rgba(247, 242, 239, 0.18),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.4),
+      0 50px 90px -34px rgba(0, 0, 0, 0.95),
+      0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+
+  .phone img {
+    width: 100%;
+    height: auto;
+    border-radius: 29px;
+    background: #050505;
+  }
+
+  .phone--main {
+    left: 17%;
+    top: 3%;
+    z-index: 3;
+    width: 45%;
+  }
+
+  .phone--side {
+    left: 59%;
+    top: 13%;
+    z-index: 2;
+    width: 37%;
+  }
+
+  .phone--back {
+    left: 0;
+    top: 15%;
+    z-index: 1;
+    width: 31%;
+    opacity: 0.62;
+    filter: saturate(0.85) brightness(0.8);
+  }
+
+  .phone--back .phone__frame {
+    border-radius: 28px;
+    box-shadow: 0 30px 60px -26px rgba(0, 0, 0, 0.9);
+  }
+
+  .phone--back img {
+    border-radius: 22px;
+  }
+
+  /* --- zero strip -------------------------------------------------------- */
+
+  .hero-zeros {
+    position: relative;
+    z-index: 2;
     display: grid;
-    grid-template-columns: repeat(4, auto);
-    justify-content: start;
-    gap: 0;
-    margin-top: 40px;
-    padding-top: 26px;
+    grid-template-columns: repeat(4, 1fr);
     border-top: 1px solid var(--line);
   }
 
-  .claims li {
-    display: grid;
-    gap: 2px;
-    padding-inline: 22px;
+  .hero-zeros li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 22px 24px 24px;
     border-left: 1px solid var(--line);
   }
 
-  .claims li:first-child {
+  .hero-zeros li:first-child {
     padding-left: 0;
     border-left: 0;
   }
 
-  .claims strong {
-    font-size: 1.125rem;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+  .hero-zeros__value {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    line-height: 1;
+    color: var(--ink);
   }
 
-  .claims span {
-    font-size: 0.6875rem;
-    letter-spacing: 0.04em;
-    color: var(--ink-faint);
-    white-space: nowrap;
+  .hero-zeros__label {
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+    letter-spacing: -0.005em;
   }
 
-  /* --- phone ------------------------------------------------------------- */
+  @media (max-width: 1100px) {
+    .hero-stage {
+      min-height: 520px;
+    }
 
-  .visual {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    gap: 18px;
-  }
+    .phone--main {
+      left: 12%;
+      width: 50%;
+    }
 
-  .glow {
-    position: absolute;
-    top: 4%;
-    left: 50%;
-    width: 118%;
-    aspect-ratio: 1;
-    transform: translateX(-50%);
-    background:
-      radial-gradient(circle at 50% 50%, rgba(124, 77, 255, 0.2), transparent 58%),
-      radial-gradient(circle at 50% 62%, rgba(255, 83, 112, 0.09), transparent 62%);
-    filter: blur(26px);
-    pointer-events: none;
-  }
+    .phone--side {
+      left: 58%;
+      width: 40%;
+    }
 
-  .phone {
-    position: relative;
-    width: min(268px, 68vw);
-    margin: 0;
-    padding: 8px;
-    border: 1px solid rgba(247, 242, 239, 0.16);
-    border-radius: 34px;
-    background: linear-gradient(160deg, #23252b, #0a0b0d 42%, #101115);
-    box-shadow:
-      0 2px 0 rgba(247, 242, 239, 0.1) inset,
-      0 30px 70px -24px rgba(0, 0, 0, 0.95),
-      0 4px 18px rgba(0, 0, 0, 0.6);
-  }
-
-  .screen {
-    overflow: hidden;
-    border-radius: 26px;
-    background: #050505;
-  }
-
-  .screen img {
-    width: 100%;
-    height: auto;
-  }
-
-  .caption {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.75rem;
-    color: var(--ink-faint);
-    letter-spacing: 0.01em;
-  }
-
-  .dot {
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: var(--accent);
+    .phone--back {
+      display: none;
+    }
   }
 
   @media (max-width: 900px) {
-    .hero-inner {
+    .hero {
+      min-height: 0;
+    }
+
+    .hero-grid {
       grid-template-columns: 1fr;
-      justify-items: start;
+      gap: 36px;
+      padding-top: 8px;
+      padding-bottom: 44px;
     }
 
-    /* Copy leads on small screens: the headline is the pitch, the phone is proof. */
-    .visual {
+    .hero-copy {
+      max-width: 640px;
+    }
+
+    .hero-stage {
       width: 100%;
-      justify-items: center;
-      margin-top: 8px;
+      min-height: 0;
+      height: clamp(360px, 58vw, 520px);
+      margin-top: 0;
     }
 
-    .phone {
-      width: min(206px, 54vw);
+    .phone--main {
+      left: 22%;
+      top: 0;
+      width: 43%;
     }
 
-    h1 {
-      margin-top: 18px;
+    .phone--side {
+      left: 62%;
+      top: 9%;
+      width: 35%;
+    }
+
+    .phone--back {
+      display: block;
+      left: 3%;
+      top: 15%;
+      width: 27%;
+    }
+
+    .hero-zeros li {
+      padding-inline: 16px;
     }
   }
 
-  @media (max-width: 560px) {
-    .claims {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px 0;
+  @media (max-width: 640px) {
+    .hero-grid {
+      gap: 28px;
     }
 
-    .claims li:nth-child(3) {
+    .hero-stage {
+      height: min(112vw, 470px);
+      margin-inline: calc(var(--gutter) * -1);
+      width: calc(100% + var(--gutter) * 2);
+    }
+
+    .phone--main {
+      left: 24%;
+      width: 46%;
+    }
+
+    .phone--side {
+      left: 64%;
+      top: 8%;
+      width: 37%;
+    }
+
+    .phone--back {
+      display: none;
+    }
+
+    .phone__frame {
+      padding: 5px;
+      border-radius: 30px;
+    }
+
+    .phone img {
+      border-radius: 25px;
+    }
+
+    .hero-zeros {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .hero-zeros li {
+      padding: 16px 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .hero-zeros li:nth-child(odd) {
       padding-left: 0;
       border-left: 0;
     }
 
-    /* The ABI is listed in the table below; keeping it here forces a wrap. */
-    .abi {
-      display: none;
+    .hero-zeros li:nth-child(-n + 2) {
+      border-top: 0;
+    }
+
+    .hero-zeros__value {
+      font-size: 0.8125rem;
+    }
+
+    .hero-zeros__label {
+      font-size: 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-line > span,
+    .hero-lead,
+    .hero-actions,
+    .hero-fact,
+    .hero-stage {
+      opacity: 1;
+      transform: none;
+      animation: none;
+    }
+
+    .hero-field__glow {
+      animation: none;
     }
   }
 </style>

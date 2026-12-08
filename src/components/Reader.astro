@@ -1,0 +1,427 @@
+---
+const points = [
+  {
+    title: 'Paged, or one long strip',
+    body: 'Turn pages with a tap, or scroll a webtoon chapter. Koma remembers where you stopped in both.',
+  },
+  {
+    title: 'Tuned for the refresh rate',
+    body: 'Smooth and Snappy page turns use quintic glide physics, built for 60 and 120 Hz screens.',
+  },
+  {
+    title: 'Chrome that gets out of the way',
+    body: 'A chapter opens full-bleed, with the toolbar hidden until you reach for it.',
+  },
+];
+---
+
+<section class="section reader" id="reader">
+  <div class="wrap">
+    <div class="reader-head">
+      <div class="section-head">
+        <p class="eyebrow"><span class="index">03</span> — The reader</p>
+        <h2>The page is<br />the <em>interface.</em></h2>
+        <p>
+          Two ways to read, one quiet reader. Koma keeps the toolbar out of the chapter and lets the
+          page take the whole screen.
+        </p>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="Reading mode">
+        <button class="mode-switch__btn is-active" type="button" data-reader-mode="paged" aria-pressed="true">
+          Paged
+        </button>
+        <button class="mode-switch__btn" type="button" data-reader-mode="webtoon" aria-pressed="false">
+          Webtoon
+        </button>
+        <span class="mode-switch__thumb" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div class="reader-grid">
+      <div class="reader-stage" data-reader-stage data-active="paged">
+        <div class="reader-stage__glow" aria-hidden="true"></div>
+        <div class="reader-stage__floor" aria-hidden="true"></div>
+
+        <button
+          class="r-phone r-phone--paged"
+          type="button"
+          data-reader-phone="paged"
+          aria-label="Show paged reading mode"
+          aria-pressed="true"
+        >
+          <span class="r-phone__frame">
+            <img
+              src="/screenshots/reader-horizontal.webp"
+              alt="A manga chapter open in Koma's paged reader, showing a full page with speech bubbles"
+              width="760"
+              height="1733"
+              loading="lazy"
+            />
+          </span>
+        </button>
+
+        <button
+          class="r-phone r-phone--webtoon"
+          type="button"
+          data-reader-phone="webtoon"
+          aria-label="Show webtoon reading mode"
+          aria-pressed="false"
+        >
+          <span class="r-phone__frame">
+            <img
+              src="/screenshots/reader-webtoon.webp"
+              alt="A webtoon chapter scrolling vertically in Koma, with a full-width panel and dialogue"
+              width="760"
+              height="1733"
+              loading="lazy"
+            />
+          </span>
+        </button>
+
+        <p class="sr-only" aria-live="polite" data-reader-live>Paged reading mode.</p>
+      </div>
+
+      <div class="reader-copy">
+        <ul class="reader-points">
+          {
+            points.map((point, index) => (
+              <li>
+                <span class="reader-points__index">0{index + 1}</span>
+                <div>
+                  <h3>{point.title}</h3>
+                  <p>{point.body}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="reader-note">
+          <span class="reader-note__line" aria-hidden="true"></span>
+          <p>
+            <strong>Pure black. Your accent.</strong> Dark, AMOLED and several palettes, with a custom
+            accent colour if the default is not yours.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .reader {
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid var(--line);
+    background:
+      radial-gradient(ellipse 50% 60% at 18% 46%, rgba(124, 77, 255, 0.06), transparent 70%),
+      var(--bg);
+  }
+
+  .reader-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: clamp(40px, 6vw, 68px);
+  }
+
+  .reader-head .section-head {
+    margin-bottom: 0;
+  }
+
+  .mode-switch {
+    position: relative;
+    display: inline-flex;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(247, 242, 239, 0.025);
+    flex: none;
+  }
+
+  .mode-switch__btn {
+    position: relative;
+    z-index: 2;
+    min-width: 108px;
+    height: 38px;
+    padding-inline: 16px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--ink-faint);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: color 0.3s var(--ease);
+  }
+
+  .mode-switch__btn:hover {
+    color: var(--ink-dim);
+  }
+
+  .mode-switch__btn.is-active {
+    color: #08080a;
+  }
+
+  .mode-switch__thumb {
+    position: absolute;
+    z-index: 1;
+    top: 4px;
+    left: 4px;
+    width: 108px;
+    height: 38px;
+    border-radius: 999px;
+    background: var(--ink);
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .mode-switch[data-mode='webtoon'] .mode-switch__thumb {
+    transform: translateX(108px);
+  }
+
+  .reader-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 76px);
+  }
+
+  .reader-stage {
+    position: relative;
+    min-height: clamp(460px, 47vw, 650px);
+  }
+
+  .reader-stage__glow {
+    position: absolute;
+    inset: 4% 0 6%;
+    background: radial-gradient(ellipse at 42% 48%, rgba(124, 77, 255, 0.16), transparent 64%);
+    filter: blur(36px);
+  }
+
+  .reader-stage__floor {
+    position: absolute;
+    left: 6%;
+    right: 4%;
+    bottom: 1%;
+    height: 13%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.8), transparent 70%);
+    filter: blur(18px);
+  }
+
+  .r-phone {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transition:
+      left 0.75s var(--ease-out),
+      top 0.75s var(--ease-out),
+      width 0.75s var(--ease-out),
+      opacity 0.5s var(--ease),
+      filter 0.5s var(--ease);
+    will-change: left, top, width;
+  }
+
+  .r-phone__frame {
+    display: block;
+    padding: 7px;
+    border: 1px solid rgba(247, 242, 239, 0.16);
+    border-radius: 36px;
+    background: linear-gradient(155deg, #2b2c32, #09090b 40%, #131419);
+    box-shadow:
+      inset 0 1px 0 rgba(247, 242, 239, 0.15),
+      0 40px 80px -34px rgba(0, 0, 0, 0.95);
+    overflow: hidden;
+  }
+
+  .r-phone img {
+    width: 100%;
+    height: auto;
+    border-radius: 29px;
+    background: #050505;
+    transition: transform 0.8s var(--ease-out);
+  }
+
+  .r-phone:hover img {
+    transform: scale(1.02);
+  }
+
+  .r-phone--paged {
+    left: 2%;
+    top: 4%;
+    width: 48%;
+    z-index: 3;
+  }
+
+  .r-phone--webtoon {
+    left: 57%;
+    top: 14%;
+    width: 41%;
+    z-index: 2;
+    opacity: 0.55;
+    filter: saturate(0.8) brightness(0.72);
+  }
+
+  .reader-stage[data-active='webtoon'] .r-phone--paged {
+    left: 1%;
+    top: 14%;
+    width: 41%;
+    z-index: 2;
+    opacity: 0.55;
+    filter: saturate(0.8) brightness(0.72);
+  }
+
+  .reader-stage[data-active='webtoon'] .r-phone--webtoon {
+    left: 50%;
+    top: 4%;
+    width: 48%;
+    z-index: 3;
+    opacity: 1;
+    filter: none;
+  }
+
+  .r-phone:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 5px;
+    border-radius: 38px;
+  }
+
+  .reader-copy {
+    max-width: 460px;
+  }
+
+  .reader-points {
+    display: grid;
+  }
+
+  .reader-points li {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 14px;
+    padding-block: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  .reader-points li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .reader-points__index {
+    padding-top: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+  }
+
+  .reader-points h3 {
+    font-size: 1.0625rem;
+    letter-spacing: -0.02em;
+  }
+
+  .reader-points p {
+    margin-top: 7px;
+    color: var(--ink-muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .reader-note {
+    display: flex;
+    gap: 16px;
+    margin-top: 28px;
+  }
+
+  .reader-note__line {
+    flex: none;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+  }
+
+  .reader-note p {
+    color: var(--ink-faint);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  .reader-note strong {
+    color: var(--ink-dim);
+    font-weight: 500;
+  }
+
+  @media (max-width: 1000px) {
+    .reader-head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .reader-grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    .reader-stage {
+      min-height: 0;
+      aspect-ratio: 1 / 1.11;
+    }
+
+    .reader-copy {
+      max-width: 640px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .reader-stage {
+      width: calc(100% + var(--gutter) * 2);
+      margin-inline: calc(var(--gutter) * -1);
+      aspect-ratio: 1 / 1.27;
+    }
+
+    .r-phone--paged {
+      left: 3%;
+      width: 55%;
+    }
+
+    .r-phone--webtoon {
+      left: 60%;
+      width: 46%;
+    }
+
+    .reader-stage[data-active='webtoon'] .r-phone--paged {
+      left: -6%;
+      width: 46%;
+    }
+
+    .reader-stage[data-active='webtoon'] .r-phone--webtoon {
+      left: 42%;
+      width: 55%;
+    }
+
+    .r-phone__frame {
+      padding: 5px;
+      border-radius: 30px;
+    }
+
+    .r-phone img {
+      border-radius: 25px;
+    }
+
+    .mode-switch__btn {
+      min-width: 96px;
+    }
+
+    .mode-switch__thumb {
+      width: 96px;
+    }
+
+    .mode-switch[data-mode='webtoon'] .mode-switch__thumb {
+      transform: translateX(96px);
+    }
+  }
+</style>

@@ -90,9 +90,10 @@ That is also why the numbers on the page (version, file size, release date) are 
 The site is a static [Astro](https://astro.build) build with no client framework and no backend.
 It deploys to Cloudflare Pages from `main`.
 
-Design tokens are copied from the app rather than invented — Poppins 400/500/600, the
-`#050505` / `#F7F2EF` ink box from the logo, and `#7C4DFF` as the only accent — so the site and the
-reader look like the same product.
+Colours are copied from the app rather than invented: the `#050505` / `#F7F2EF` ink box from the
+logo and `#7C4DFF` as the only accent, so the site and the reader look like the same product. The
+site's editorial type is self-hosted Instrument Sans, Instrument Serif italic, and JetBrains
+Mono — no third-party font requests.
 
 <details>
 <summary><b>Working on the site</b></summary>
@@ -105,6 +106,9 @@ npm run dev      # http://localhost:4321
 npm run build    # -> dist/
 npm run preview  # serve dist/ locally
 ```
+
+Astro 7 requires Node 22.23.4 or newer. On Windows, a Node 24.14.0 build exits with a libuv
+assertion after printing `Complete!`; update Node or use the current release line if you hit it.
 
 | Cloudflare Pages setting | Value           |
 | ------------------------ | --------------- |

@@ -1,30 +1,28 @@
 ---
 import { SITE } from '../consts';
-import { findApk, type Release } from '../lib/release';
-
-interface Props {
-  release: Release;
-}
-
-const { release } = Astro.props;
-const apk = findApk(release.assets, 'arm64-v8a');
 ---
 
-<section class="closing">
-  <div class="glow" aria-hidden="true"></div>
-  <div class="wrap">
-    <img class="mark" src="/logo/koma_mark.svg" alt="" width="52" height="36" aria-hidden="true" />
-    <h2>Your manga, your library.</h2>
-    <p>Free, open source, and entirely on your device.</p>
-    <div class="cta">
-      <a class="btn btn--primary" href={apk?.url ?? `${SITE.releasesUrl}/latest`}>
+<section class="closing" aria-labelledby="closing-h">
+  <div class="closing-glow" aria-hidden="true"></div>
+  <div class="wrap closing-inner">
+    <p class="eyebrow closing-eyebrow">The last panel</p>
+    <h2 id="closing-h">Read it<br /><em>your way.</em></h2>
+    <p class="closing-lede">
+      Free, open source, and entirely on your device. No account to make, no catalogue to browse,
+      and no one watching what you read.
+    </p>
+    <div class="btn-row closing-actions">
+      <a class="btn btn--primary btn--lg" href="/#install" data-magnetic>
         Download for Android
+        <svg class="btn__arrow" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M1 6h9M6 2l4 4-4 4" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
       </a>
-      <a class="btn btn--ghost" href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">
-        View source
+      <a class="btn btn--secondary btn--lg" href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">
+        View the source
       </a>
     </div>
-    <p class="fine">{release.tag} · Android {SITE.minAndroid}+ · {SITE.license}</p>
+    <p class="closing-meta">{SITE.license} · Android {SITE.minAndroid}+ · No accounts, no ads, no telemetry</p>
   </div>
 </section>
 
@@ -32,55 +30,87 @@ const apk = findApk(release.assets, 'arm64-v8a');
   .closing {
     position: relative;
     overflow: hidden;
-    padding-block: clamp(80px, 12vw, 140px);
     border-top: 1px solid var(--line);
+    padding-block: clamp(96px, 14vw, 180px);
     text-align: center;
+    background: #060507;
   }
 
-  .glow {
+  .closing-glow {
     position: absolute;
-    bottom: -40%;
     left: 50%;
-    width: min(900px, 120%);
+    bottom: -62%;
+    width: min(1000px, 120%);
     aspect-ratio: 1;
     transform: translateX(-50%);
-    background: radial-gradient(circle at 50% 50%, rgba(124, 77, 255, 0.14), transparent 62%);
-    filter: blur(40px);
-    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(124, 77, 255, 0.2), transparent 56%),
+      radial-gradient(circle at 42% 54%, rgba(255, 96, 120, 0.05), transparent 58%);
+    filter: blur(50px);
+    animation: closing-breathe 14s ease-in-out infinite alternate;
   }
 
-  .wrap {
+  @keyframes closing-breathe {
+    from {
+      transform: translateX(-50%) scale(1);
+      opacity: 0.8;
+    }
+    to {
+      transform: translateX(-50%) scale(1.1);
+      opacity: 1;
+    }
+  }
+
+  .closing-inner {
     position: relative;
     display: grid;
     justify-items: center;
-    gap: 18px;
   }
 
-  .mark {
-    margin-bottom: 6px;
-    opacity: 0.9;
-  }
-
-  h2 {
-    font-size: clamp(2rem, 5vw, 3.25rem);
-  }
-
-  p {
-    color: var(--ink-muted);
-    font-size: 1rem;
-  }
-
-  .cta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 14px;
-  }
-
-  .fine {
-    margin-top: 6px;
-    font-size: 0.75rem;
+  .closing-eyebrow {
     color: var(--ink-faint);
+  }
+
+  .closing h2 {
+    margin-top: 26px;
+    font-size: clamp(3rem, 6.1vw, 5.7rem);
+    line-height: 0.9;
+    letter-spacing: -0.055em;
+  }
+
+  .closing-lede {
+    max-width: 46ch;
+    margin-top: 26px;
+    color: var(--ink-muted);
+    font-size: clamp(1rem, 1.4vw, 1.125rem);
+    line-height: 1.65;
+  }
+
+  .closing-actions {
+    justify-content: center;
+    margin-top: 34px;
+  }
+
+  .closing-meta {
+    margin-top: 22px;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 640px) {
+    .closing-actions {
+      width: 100%;
+    }
+
+    .closing-actions .btn {
+      width: 100%;
+    }
+
+    .closing-meta {
+      line-height: 1.9;
+    }
   }
 </style>
