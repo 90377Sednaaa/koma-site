@@ -1,7 +1,103 @@
-# Koma site
+<div align="center">
 
-The public website for [Koma](https://github.com/90377Sednaaa/koma-reader), a local-first manga
-and comic reader for Android. Static Astro build, deployed on Cloudflare Pages.
+<img src="public/logo/koma_logo.svg" alt="Koma" width="112" />
+
+# Koma — Website
+
+**Your manga, your library.**
+
+The official website for [Koma](https://github.com/90377Sednaaa/koma-reader), a local-first manga
+and comic reader for Android.
+
+[![Release](https://img.shields.io/github/v/release/90377Sednaaa/koma-reader?label=Koma&style=flat-square&color=6E85F7)](https://github.com/90377Sednaaa/koma-reader/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Android%207.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://github.com/90377Sednaaa/koma-reader/releases/latest)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue?style=flat-square)](https://github.com/90377Sednaaa/koma-reader/blob/main/LICENSE)
+[![Built with Astro](https://img.shields.io/badge/Built%20with-Astro-BC52EE?style=flat-square&logo=astro&logoColor=white)](https://astro.build)
+
+[Download Koma](https://github.com/90377Sednaaa/koma-reader/releases/latest) •
+[App source](https://github.com/90377Sednaaa/koma-reader) •
+[Privacy policy](https://koma-site.pages.dev/privacy/)
+
+</div>
+
+> [!IMPORTANT]
+> **This repository contains the website only.** The reader itself lives at
+> [**90377Sednaaa/koma-reader**](https://github.com/90377Sednaaa/koma-reader).
+>
+> Koma hosts no content, ships with no built-in sources, and starts with an empty extension
+> repository list. This site does not host, link to, or recommend any manga, comic, or scanlation
+> source.
+
+---
+
+## What Koma is
+
+A manga and comic reader that keeps everything on your device. Read local archives, import your
+Mihon backup, download chapters for the commute — with no account, no server, and nothing watching
+what you read.
+
+- **Local archives first** — open a `.cbz`, a `.zip`, or a folder of images straight from your
+  phone. No import step, no upload.
+- **Your library survives** — back up to a single `.tachibk` file and restore it on any device,
+  Mihon-compatible in both directions.
+- **Koma Unfold** — a year-in-panels recap, monthly digests, and milestone badges, all computed
+  from your own reading log on the device.
+- **No accounts, no ads, no telemetry** — and no bundled content sources, by design.
+
+Free and open source under Apache-2.0. Android 7.0+.
+
+---
+
+## A download button that cannot go stale
+
+The site never hardcodes a version. It resolves the latest release from the GitHub Releases API
+when the site is built, then checks again in your browser, so the buttons always point at the
+current APK — and a draft release is never offered, because GitHub's `/releases/latest` cannot see
+one.
+
+That is also why the numbers on the page (version, file size, release date) are always real.
+
+---
+
+## Screenshots
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="public/screenshots/unfold_yearly.jpg" alt="Koma Unfold yearly recap" width="220" />
+      <br />
+      <sub><b>Yearly Unfold</b> — your year in panels</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="public/screenshots/unfold_monthly.jpg" alt="Koma Unfold monthly digest" width="220" />
+      <br />
+      <sub><b>Monthly digest</b> — chapters, minutes, highlights</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="public/screenshots/unfold_milestones.jpg" alt="Koma Unfold milestones" width="220" />
+      <br />
+      <sub><b>Milestones</b> — streaks, chapters, series, minutes</sub>
+    </td>
+  </tr>
+</table>
+</div>
+
+---
+
+## About this repository
+
+The site is a static [Astro](https://astro.build) build with no client framework and no backend.
+It deploys to Cloudflare Pages from `main`.
+
+Design tokens are copied from the app rather than invented — Poppins 400/500/600, the
+`#050505` / `#F7F2EF` ink box from the logo, and `#7C4DFF` as the only accent — so the site and the
+reader look like the same product.
+
+<details>
+<summary><b>Working on the site</b></summary>
+
+<br />
 
 ```bash
 npm install
@@ -10,80 +106,37 @@ npm run build    # -> dist/
 npm run preview  # serve dist/ locally
 ```
 
-## Deploying
-
-Cloudflare Pages, connected to `main`:
-
-| Setting          | Value           |
-| ---------------- | --------------- |
-| Framework preset | Astro           |
-| Build command    | `npm run build` |
-| Output directory | `dist`          |
-| Node version     | 22              |
+| Cloudflare Pages setting | Value           |
+| ------------------------ | --------------- |
+| Framework preset         | Astro           |
+| Build command            | `npm run build` |
+| Output directory         | `dist`          |
+| Node version             | 22              |
 
 `public/_headers` and `public/_redirects` are Cloudflare-specific and are copied verbatim into
-`dist/`. GitHub Pages ignores them, so if the host ever changes those two files need a
-replacement (Pages wants a `CNAME` file and has no header support).
+`dist/`. If the host ever changes, those two files need a replacement — GitHub Pages wants a
+`CNAME` file and supports no custom headers.
 
-## Where the version comes from
+Link targets and site metadata live in `src/consts.ts`. Keep `SITE.url` there in sync with `site`
+in `astro.config.mjs`; both only affect canonical and Open Graph URLs.
 
-The site never hardcodes a version. `src/lib/release.ts` reads
-`https://api.github.com/repos/90377Sednaaa/koma-reader/releases/latest` at **build** time, and
-`src/pages/index.astro` re-reads it **in the browser** so the download buttons stay correct
-between deploys. Draft releases are invisible to `/releases/latest`, which is exactly what you
-want: a draft Koma build is never offered here.
-
-If the build is offline or rate-limited, `release.ts` falls back to the last known tag and derives
-asset URLs from it. Bump `FALLBACK_TAG` when a release lands and the site has not rebuilt.
-
-## Layout
-
-```
-public/
-  logo/            brand mark (koma_mark.svg, koma_logo.svg, Koma.png) — copied from the app repo
-  screenshots/     Koma Unfold captures — copied from the app repo's screenshots/
-  _headers         Cloudflare cache + security headers
-  _redirects       /download -> latest release
-src/
-  consts.ts        site metadata, nav, repo URLs — the only place to edit links
-  lib/release.ts   GitHub Releases reader with an offline fallback
-  layouts/Base.astro
-  components/      Nav, Hero, Features, Unfold, Install, Faq, Closing, Footer
-  pages/           index, privacy, 404
-  styles/global.css  design tokens + primitives
-```
-
-## Design tokens
-
-Taken from the app so the site and the reader agree — do not invent new ones:
-
-| Token      | Value     | Source                               |
-| ---------- | --------- | ------------------------------------ |
-| Background | `#050505` | `assets/logo/koma_logo.svg` ink box  |
-| Ink        | `#F7F2EF` | same                                 |
-| Accent     | `#7C4DFF` | `AppColors.primary`                  |
-| Danger     | `#FF5370` | `AppColors.danger`                   |
-| Muted text | `#9AA0A6` | `AppTheme.pureDarkPalette.textMuted` |
-| Typeface   | Poppins   | `kKomaFontFamily`, 400/500/600 only  |
-
-`#FF5370` is reserved for genuine cautions (the signing-key note) — never for decoration. Utility
-icons stay monochrome, per the app's no-neon rule.
-
-## Keeping assets in sync
-
-`public/logo/` and `public/screenshots/` are copies, not symlinks:
+Screenshots and the logo are **copies** from the app repo — re-copy them when the brand mark or the
+Unfold captures change:
 
 ```bash
 cp ../koma-reader/assets/logo/{koma_mark.svg,koma_logo.svg,Koma.png} public/logo/
 cp ../koma-reader/screenshots/*.jpg public/screenshots/
 ```
 
-Re-copy only when the brand mark or the Unfold captures change. Screenshots must never show
-third-party source names, same rule as the app repo.
+`npm run og` regenerates `public/og.png`.
 
-## Content rules
+</details>
 
-- Every claim on the page is sourced from `PRODUCT.md` / `AGENTS.md` in the app repo. No
-  testimonials, download counts, or store ratings — none exist.
-- "Zero bundled sources" is a product guarantee, not marketing. Do not soften it.
-- Link targets live in `src/consts.ts`. Nothing else should hardcode a repo URL.
+---
+
+## Credits & License
+
+- Koma is inspired by and compatible with [Mihon](https://github.com/mihonapp/mihon) extension and
+  `.tachibk` backup formats.
+- The website is licensed under the [Apache License 2.0](https://github.com/90377Sednaaa/koma-reader/blob/main/LICENSE),
+  same as the app.
