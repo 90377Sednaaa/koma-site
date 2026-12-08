@@ -1,0 +1,195 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../consts';
+
+const effective = '8 December 2026';
+---
+
+<Base
+  title={`Privacy — ${SITE.name}`}
+  description="What Koma stores, where it goes, and the three cases in which anything leaves your device."
+>
+  <article class="doc">
+    <div class="wrap">
+      <header>
+        <p class="eyebrow">Privacy</p>
+        <h1>The short version: nothing leaves your phone.</h1>
+        <p class="lede">
+          Koma has no backend. There is no Koma account system, no analytics service, and no server
+          that could receive your library. This page describes the exceptions in full, because there
+          are exactly three of them and you start all three yourself.
+        </p>
+        <p class="stamp">Effective {effective}</p>
+      </header>
+
+      <section>
+        <h2>What the app stores</h2>
+        <p>
+          Library entries, reading progress, bookmarks, downloads, and reading statistics are written
+          to a SQLite database in the app's private storage on your device. Uninstalling Koma deletes
+          it. Nothing is mirrored anywhere else unless you export a backup.
+        </p>
+      </section>
+
+      <section>
+        <h2>What Koma sends, and only when you ask</h2>
+        <ul class="list">
+          <li>
+            <strong>Extension repositories.</strong> If you add a repository or install an extension
+            APK, that extension makes its own network requests to whatever site it targets. Koma
+            verifies the APK's signing certificate before loading it, but it cannot see or filter the
+            traffic the extension itself performs. Extensions are third-party code; treat them
+            accordingly.
+          </li>
+          <li>
+            <strong>AniList.</strong> If you connect an AniList account, Koma exchanges an OAuth token
+            and syncs your progress and scores with AniList's API. Disconnecting removes the stored
+            token.
+          </li>
+          <li>
+            <strong>Update checks.</strong> The app asks GitHub's public API whether a newer release
+            exists. The request contains no library data and no identifier beyond what any HTTPS
+            request carries.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>What Koma never does</h2>
+        <ul class="list">
+          <li>No account, email address, or phone number is collected.</li>
+          <li>No analytics, crash reporting, or advertising SDK is bundled.</li>
+          <li>No reading history, library contents, or statistics are transmitted anywhere.</li>
+          <li>No content sources are bundled, and no default repository is preconfigured.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>This website</h2>
+        <p>
+          This site is a static build served from a CDN. It sets no cookies, runs no analytics, and
+          loads no third-party fonts or scripts — the typeface is served from the same origin as the
+          page. The download button reads the public GitHub Releases API from your browser to show the
+          current version; that request goes to GitHub, not to us.
+        </p>
+      </section>
+
+      <section>
+        <h2>Backups</h2>
+        <p>
+          A <code>.tachibk</code> export contains your library, reading state, and categories. Where it
+          goes after you export it is entirely up to you — Koma never uploads it.
+        </p>
+      </section>
+
+      <section>
+        <h2>Contact</h2>
+        <p>
+          Questions or corrections are best raised as an issue on
+          <a href={SITE.issuesUrl} target="_blank" rel="noopener noreferrer">GitHub</a>, where the
+          source and this policy both live.
+        </p>
+      </section>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .doc {
+    padding-block: clamp(56px, 8vw, 96px);
+  }
+
+  header {
+    max-width: 720px;
+    padding-bottom: 44px;
+    margin-bottom: 44px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  h1 {
+    margin-top: 20px;
+    font-size: clamp(1.9rem, 4.4vw, 3rem);
+    line-height: 1.06;
+  }
+
+  .lede {
+    margin-top: 22px;
+    color: var(--ink-muted);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  .stamp {
+    margin-top: 22px;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+  }
+
+  section {
+    max-width: 720px;
+    padding-block: 26px;
+    border-bottom: 1px solid rgba(247, 242, 239, 0.05);
+  }
+
+  section:last-child {
+    border-bottom: 0;
+  }
+
+  h2 {
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  p {
+    margin-top: 10px;
+    color: var(--ink-muted);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+
+  .list {
+    display: grid;
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .list li {
+    position: relative;
+    padding-left: 18px;
+    color: var(--ink-muted);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+
+  .list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+
+  strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: rgba(247, 242, 239, 0.3);
+    text-underline-offset: 3px;
+  }
+
+  code {
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--bg-raised);
+    font-size: 0.8125rem;
+  }
+</style>

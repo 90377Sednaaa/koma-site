@@ -1,0 +1,133 @@
+---
+import { SITE, NAV } from '../consts';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a href="/" class="brand" aria-label={`${SITE.name} home`}>
+          <img src="/logo/koma_mark.svg" alt="" width="34" height="24" aria-hidden="true" />
+          <span>Koma</span>
+        </a>
+        <p>{SITE.tagline}</p>
+      </div>
+
+      <div class="cols">
+        <div class="col">
+          <h4>Product</h4>
+          {NAV.map((item) => <a href={item.href}>{item.label}</a>)}
+        </div>
+        <div class="col">
+          <h4>Project</h4>
+          <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">Source</a>
+          <a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">Releases</a>
+          <a href={SITE.issuesUrl} target="_blank" rel="noopener noreferrer">Issues</a>
+          <a href={SITE.licenseUrl} target="_blank" rel="noopener noreferrer">{SITE.license}</a>
+        </div>
+        <div class="col">
+          <h4>Legal</h4>
+          <a href="/privacy/">Privacy</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot-bottom">
+      <p>&copy; {year} {SITE.name}. Licensed {SITE.license}.</p>
+      <p class="disclaimer">
+        Koma hosts no content and ships with no content sources. It is not affiliated with, endorsed
+        by, or connected to any publisher, scanlation group, or streaming service.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    border-top: 1px solid var(--line);
+    padding-block: 64px 40px;
+  }
+
+  .foot-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 48px;
+    flex-wrap: wrap;
+    padding-bottom: 52px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .foot-brand p {
+    margin-top: 12px;
+    color: var(--ink-muted);
+    font-size: 0.9375rem;
+  }
+
+  .cols {
+    display: flex;
+    gap: 72px;
+    flex-wrap: wrap;
+  }
+
+  .col {
+    display: grid;
+    align-content: start;
+    gap: 11px;
+  }
+
+  .col h4 {
+    margin-bottom: 3px;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .col a {
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+    transition: color 0.18s var(--ease);
+  }
+
+  .col a:hover {
+    color: var(--ink);
+  }
+
+  .foot-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+    padding-top: 26px;
+    border-top: 1px solid var(--line);
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+  }
+
+  .disclaimer {
+    max-width: 620px;
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 720px) {
+    .cols {
+      gap: 44px;
+    }
+
+    .disclaimer {
+      text-align: left;
+    }
+  }
+</style>

@@ -1,0 +1,319 @@
+---
+import { SITE } from '../consts';
+import { findApk, formatSize, type Release } from '../lib/release';
+
+interface Props {
+  release: Release;
+}
+
+const { release } = Astro.props;
+const apk = findApk(release.assets, 'arm64-v8a');
+const size = apk ? formatSize(apk.size) : '';
+
+const claims = [
+  { value: '0', label: 'accounts' },
+  { value: '0', label: 'ads' },
+  { value: '0', label: 'telemetry' },
+  { value: '0', label: 'bundled sources' },
+];
+---
+
+<section class="hero">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap hero-inner">
+    <div class="copy">
+      <p class="eyebrow">Local-first · Android {SITE.minAndroid}+ · Open source</p>
+
+      <h1>Your manga,<br />your library.</h1>
+
+      <p class="lede">
+        Koma is a manga and comic reader that keeps everything on your device. Read local
+        archives, import your Mihon backup, download chapters for the commute — with no account,
+        no server, and nothing watching what you read.
+      </p>
+
+      <div class="cta">
+        <a class="btn btn--primary" href={apk?.url ?? `${SITE.releasesUrl}/latest`}>
+          Download for Android
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path
+              d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+          </svg>
+        </a>
+        <a class="btn btn--ghost" href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">
+          All builds
+        </a>
+      </div>
+
+      <p class="fineprint">
+        <span class="tag" data-version>{release.tag}</span>
+        {size && <span class="sep">{size}</span>}
+        <span class="sep abi">arm64-v8a</span>
+        <span class="sep">Android {SITE.minAndroid}+</span>
+        <a class="sep" href="/#install">other ABIs</a>
+      </p>
+
+      <ul class="claims">
+        {
+          claims.map((claim) => (
+            <li>
+              <strong>{claim.value}</strong>
+              <span>{claim.label}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="visual">
+      <div class="glow" aria-hidden="true"></div>
+      <figure class="phone">
+        <div class="screen">
+          <img
+            src="/screenshots/unfold_yearly.jpg"
+            alt="Koma Unfold year-in-review screen showing the 2026 recap, 1559 chapters across 146 series"
+            width="455"
+            height="1024"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+      </figure>
+      <p class="caption"><span class="dot"></span>Koma Unfold · your year in panels</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(56px, 8vw, 96px) clamp(64px, 8vw, 104px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .grid-bg {
+    position: absolute;
+    inset: -1px;
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: 92px 92px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 62% at 50% 0%, #000 0%, transparent 74%);
+    mask-image: radial-gradient(ellipse 70% 62% at 50% 0%, #000 0%, transparent 74%);
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 72px);
+  }
+
+  .copy {
+    max-width: 620px;
+  }
+
+  h1 {
+    margin-top: 22px;
+  }
+
+  .lede {
+    margin-top: 24px;
+    max-width: 30em;
+    color: var(--ink-muted);
+    font-size: clamp(1rem, 1.6vw, 1.0625rem);
+    line-height: 1.62;
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 34px;
+  }
+
+  .fineprint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 0;
+    margin-top: 18px;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+  }
+
+  .sep::before {
+    content: '·';
+    margin-inline: 10px;
+    color: rgba(247, 242, 239, 0.22);
+  }
+
+  .tag {
+    padding: 3px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-muted);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+
+  .fineprint a {
+    color: var(--ink-muted);
+    text-decoration: underline;
+    text-decoration-color: rgba(247, 242, 239, 0.22);
+    text-underline-offset: 3px;
+  }
+
+  .fineprint a:hover {
+    color: var(--ink);
+  }
+
+  .claims {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: start;
+    gap: 0;
+    margin-top: 40px;
+    padding-top: 26px;
+    border-top: 1px solid var(--line);
+  }
+
+  .claims li {
+    display: grid;
+    gap: 2px;
+    padding-inline: 22px;
+    border-left: 1px solid var(--line);
+  }
+
+  .claims li:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .claims strong {
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .claims span {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+
+  /* --- phone ------------------------------------------------------------- */
+
+  .visual {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+  }
+
+  .glow {
+    position: absolute;
+    top: 4%;
+    left: 50%;
+    width: 118%;
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    background:
+      radial-gradient(circle at 50% 50%, rgba(124, 77, 255, 0.2), transparent 58%),
+      radial-gradient(circle at 50% 62%, rgba(255, 83, 112, 0.09), transparent 62%);
+    filter: blur(26px);
+    pointer-events: none;
+  }
+
+  .phone {
+    position: relative;
+    width: min(268px, 68vw);
+    margin: 0;
+    padding: 8px;
+    border: 1px solid rgba(247, 242, 239, 0.16);
+    border-radius: 34px;
+    background: linear-gradient(160deg, #23252b, #0a0b0d 42%, #101115);
+    box-shadow:
+      0 2px 0 rgba(247, 242, 239, 0.1) inset,
+      0 30px 70px -24px rgba(0, 0, 0, 0.95),
+      0 4px 18px rgba(0, 0, 0, 0.6);
+  }
+
+  .screen {
+    overflow: hidden;
+    border-radius: 26px;
+    background: #050505;
+  }
+
+  .screen img {
+    width: 100%;
+    height: auto;
+  }
+
+  .caption {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.01em;
+  }
+
+  .dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .hero-inner {
+      grid-template-columns: 1fr;
+      justify-items: start;
+    }
+
+    /* Copy leads on small screens: the headline is the pitch, the phone is proof. */
+    .visual {
+      width: 100%;
+      justify-items: center;
+      margin-top: 8px;
+    }
+
+    .phone {
+      width: min(206px, 54vw);
+    }
+
+    h1 {
+      margin-top: 18px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .claims {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px 0;
+    }
+
+    .claims li:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    /* The ABI is listed in the table below; keeping it here forces a wrap. */
+    .abi {
+      display: none;
+    }
+  }
+</style>

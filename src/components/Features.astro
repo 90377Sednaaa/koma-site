@@ -1,0 +1,145 @@
+---
+const features = [
+  {
+    title: 'Local archives first',
+    body: 'Open a .cbz, a .zip, or a folder of images straight from your device. No import step, no conversion, no upload.',
+    icon: 'folder',
+  },
+  {
+    title: 'Extensions, on your terms',
+    body: 'Install Mihon extension APKs yourself. Each one is checked against its SHA-256 signing certificate before it is allowed to run.',
+    icon: 'shield',
+  },
+  {
+    title: 'A library that survives',
+    body: 'Back up to a single .tachibk file and restore it on any device. Restores fold duplicate titles into one row instead of doubling your shelf.',
+    icon: 'archive',
+  },
+  {
+    title: 'AniList, both directions',
+    body: 'Official OAuth sync for progress and scores, with adaptive rate-limit pacing so a large library update never gets you throttled.',
+    icon: 'sync',
+  },
+  {
+    title: 'Offline means offline',
+    body: 'Downloaded chapters open with no network at all. Undownloaded ones say so plainly instead of throwing a stack trace at you.',
+    icon: 'download',
+  },
+  {
+    title: 'Incognito when you want it',
+    body: 'Read without writing anything to your history, then switch it off without losing your place.',
+    icon: 'eye-off',
+  },
+];
+---
+
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">01 — What it does</p>
+      <h2>Built like a bookshelf, not a service.</h2>
+      <p>
+        Every feature below works with the network switched off, because none of it depends on a
+        server we run.
+      </p>
+    </div>
+
+    <div class="grid">
+      {
+        features.map((feature) => (
+          <article class="cell">
+            <div class="icon" aria-hidden="true">
+              {feature.icon === 'folder' && (
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2h9A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5Z" />
+                  <path d="M3 11h18" />
+                </svg>
+              )}
+              {feature.icon === 'shield' && (
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 3.5 19 6v5.2c0 4.2-2.8 7.6-7 9.3-4.2-1.7-7-5.1-7-9.3V6Z" />
+                  <path d="m9 11.8 2.1 2.1L15.2 9.8" />
+                </svg>
+              )}
+              {feature.icon === 'archive' && (
+                <svg viewBox="0 0 24 24">
+                  <rect x="3" y="4.5" width="18" height="4" rx="1" />
+                  <path d="M5 8.5V18a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18V8.5" />
+                  <path d="M10 12.5h4" />
+                </svg>
+              )}
+              {feature.icon === 'sync' && (
+                <svg viewBox="0 0 24 24">
+                  <path d="M20 11.5a8 8 0 0 0-13.7-5.2L4 8.5" />
+                  <path d="M4 4.5v4h4" />
+                  <path d="M4 12.5a8 8 0 0 0 13.7 5.2L20 15.5" />
+                  <path d="M20 19.5v-4h-4" />
+                </svg>
+              )}
+              {feature.icon === 'download' && (
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 3.5v10" />
+                  <path d="m8 9.5 4 4 4-4" />
+                  <path d="M4.5 17.5v1A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-1" />
+                </svg>
+              )}
+              {feature.icon === 'eye-off' && (
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 4l16 16" />
+                  <path d="M9.5 5.6A9.9 9.9 0 0 1 12 5.2c4.5 0 8.1 4 9 6.8a14 14 0 0 1-2.4 3.6" />
+                  <path d="M6.4 8a14.3 14.3 0 0 0-3.4 4c.9 2.8 4.5 6.8 9 6.8a9.5 9.5 0 0 0 3.3-.6" />
+                  <path d="M10.3 10.3a2.5 2.5 0 0 0 3.4 3.4" />
+                </svg>
+              )}
+            </div>
+            <h3>{feature.title}</h3>
+            <p>{feature.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+
+  .cell {
+    padding: 30px 28px 32px;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    transition: background-color 0.25s var(--ease);
+  }
+
+  .cell:hover {
+    background: rgba(247, 242, 239, 0.022);
+  }
+
+  .cell h3 + p {
+    margin-top: 9px;
+    color: var(--ink-muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 980px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 620px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .cell {
+      padding: 26px 22px 28px;
+    }
+  }
+</style>

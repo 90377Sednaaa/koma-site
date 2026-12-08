@@ -1,0 +1,3 @@
+# Stable entry point for "download the latest Koma".
+# Swap the target to a direct APK once a stable asset name exists.
+/download  https://github.com/90377Sednaaa/koma-reader/releases/latest  302

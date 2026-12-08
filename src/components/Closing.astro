@@ -1,0 +1,86 @@
+---
+import { SITE } from '../consts';
+import { findApk, type Release } from '../lib/release';
+
+interface Props {
+  release: Release;
+}
+
+const { release } = Astro.props;
+const apk = findApk(release.assets, 'arm64-v8a');
+---
+
+<section class="closing">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <img class="mark" src="/logo/koma_mark.svg" alt="" width="52" height="36" aria-hidden="true" />
+    <h2>Your manga, your library.</h2>
+    <p>Free, open source, and entirely on your device.</p>
+    <div class="cta">
+      <a class="btn btn--primary" href={apk?.url ?? `${SITE.releasesUrl}/latest`}>
+        Download for Android
+      </a>
+      <a class="btn btn--ghost" href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">
+        View source
+      </a>
+    </div>
+    <p class="fine">{release.tag} · Android {SITE.minAndroid}+ · {SITE.license}</p>
+  </div>
+</section>
+
+<style>
+  .closing {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(80px, 12vw, 140px);
+    border-top: 1px solid var(--line);
+    text-align: center;
+  }
+
+  .glow {
+    position: absolute;
+    bottom: -40%;
+    left: 50%;
+    width: min(900px, 120%);
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    background: radial-gradient(circle at 50% 50%, rgba(124, 77, 255, 0.14), transparent 62%);
+    filter: blur(40px);
+    pointer-events: none;
+  }
+
+  .wrap {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+  }
+
+  .mark {
+    margin-bottom: 6px;
+    opacity: 0.9;
+  }
+
+  h2 {
+    font-size: clamp(2rem, 5vw, 3.25rem);
+  }
+
+  p {
+    color: var(--ink-muted);
+    font-size: 1rem;
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .fine {
+    margin-top: 6px;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+  }
+</style>

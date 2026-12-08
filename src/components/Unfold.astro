@@ -1,0 +1,184 @@
+---
+const points = [
+  {
+    title: 'Monthly digests',
+    body: 'A page per month — chapters, minutes, active days, and the series that took the most of them.',
+  },
+  {
+    title: 'Reading highlights',
+    body: 'Patterns you did not know you had. The midnight binger. The longest streak. The late-night run.',
+  },
+  {
+    title: 'Milestone badges',
+    body: 'Every 25 series, 250 chapters, 30-day streak. Collectible, and computed without a server.',
+  },
+];
+---
+
+<section class="section unfold" id="unfold">
+  <div class="wrap unfold-inner">
+    <div class="copy">
+      <p class="eyebrow">02 — Koma Unfold</p>
+      <h2>Your year<br />in panels.</h2>
+      <p class="lede">
+        Unfold reads your own reading log — on the device, in the background — and turns it into a
+        recap worth keeping. Nothing is uploaded to build it, because there is nowhere to upload it
+        to.
+      </p>
+
+      <ul class="points">
+        {
+          points.map((point) => (
+            <li>
+              <h3>{point.title}</h3>
+              <p>{point.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="visual">
+      <div class="glow" aria-hidden="true"></div>
+      <figure class="phone phone--a">
+        <div class="screen">
+          <img
+            src="/screenshots/unfold_monthly.jpg"
+            alt="Koma Unfold monthly digest for December 2026: 65 chapters read, about 163 minutes across 3 active days and 10 series, with top manga covers and reading highlights"
+            width="455"
+            height="1024"
+            loading="lazy"
+          />
+        </div>
+      </figure>
+      <figure class="phone phone--b">
+        <div class="screen">
+          <img
+            src="/screenshots/unfold_milestones.jpg"
+            alt="Koma Unfold milestones for 2026, a grid of earned badges including a 30 day streak, 2500 minutes, 1000 chapters, and 100 series"
+            width="455"
+            height="1024"
+            loading="lazy"
+          />
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .unfold {
+    /* The decorative glow is 110% of its column and would otherwise create a
+       horizontal scrollbar between roughly 700px and 1000px. */
+    overflow: hidden;
+  }
+
+  .unfold-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    align-items: center;
+    gap: clamp(36px, 5vw, 72px);
+  }
+
+  .copy {
+    max-width: 560px;
+  }
+
+  h2 {
+    margin-top: 22px;
+  }
+
+  .lede {
+    margin-top: 22px;
+    max-width: 32em;
+    color: var(--ink-muted);
+    font-size: 1.0625rem;
+    line-height: 1.62;
+  }
+
+  .points {
+    display: grid;
+    gap: 22px;
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  .points li {
+    display: grid;
+    gap: 5px;
+  }
+
+  .points p {
+    color: var(--ink-muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    max-width: 34em;
+  }
+
+  .visual {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 110%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 50% 50%, rgba(124, 77, 255, 0.16), transparent 62%);
+    filter: blur(30px);
+    pointer-events: none;
+  }
+
+  .phone {
+    position: relative;
+    width: min(196px, 32vw);
+    margin: 0;
+    padding: 6px;
+    border: 1px solid rgba(247, 242, 239, 0.15);
+    border-radius: 26px;
+    background: linear-gradient(160deg, #23252b, #0a0b0d 42%, #101115);
+    box-shadow:
+      0 1px 0 rgba(247, 242, 239, 0.09) inset,
+      0 26px 56px -22px rgba(0, 0, 0, 0.95);
+  }
+
+  .phone--a {
+    transform: translateY(-22px);
+  }
+
+  .phone--b {
+    transform: translateY(22px);
+  }
+
+  .screen {
+    overflow: hidden;
+    border-radius: 20px;
+    background: #050505;
+  }
+
+  .screen img {
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 900px) {
+    .unfold-inner {
+      grid-template-columns: 1fr;
+    }
+
+    .visual {
+      margin-top: 8px;
+    }
+
+    .phone {
+      width: min(150px, 38vw);
+    }
+  }
+</style>

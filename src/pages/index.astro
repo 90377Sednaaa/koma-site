@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Features from '../components/Features.astro';
+import Unfold from '../components/Unfold.astro';
+import Install from '../components/Install.astro';
+import Faq from '../components/Faq.astro';
+import Closing from '../components/Closing.astro';
+import { getLatestRelease } from '../lib/release';
+
+const release = await getLatestRelease();
+---
+
+<Base>
+  <Hero release={release} />
+  <Features />
+  <Unfold />
+  <Install release={release} />
+  <Faq />
+  <Closing release={release} />
+</Base>
+
+<script>
+  // The page is prerendered, but a release does not rebuild it. Re-read the
+  // latest tag once on the client and patch the version + download targets so
+  // the buttons never point at a superseded APK.
+  const ENDPOINT = 'https://api.github.com/repos/90377Sednaaa/koma-reader/releases/latest';
+  const marker = document.querySelector('[data-release]');
+  const currentTag = marker ? marker.getAttribute('data-tag') : null;
+
+  if (currentTag) {
+    fetch(ENDPOINT, { headers: { Accept: 'application/vnd.github+json' } })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((release) => {
+        if (!release || release.tag_name === currentTag) return;
+
+        document.querySelectorAll('[data-version]').forEach((el) => {
+          el.textContent = release.tag_name;
+        });
+
+        release.assets.forEach((asset) => {
+          const match = asset.name.match(/-(arm64-v8a|armeabi-v7a|x86_64|universal)\.apk$/);
+          if (!match) return;
+          const abi = match[1];
+
+          document.querySelectorAll('[data-download="' + abi + '"]').forEach((link) => {
+            link.setAttribute('href', asset.browser_download_url);
+          });
+
+          document.querySelectorAll('[data-size="' + abi + '"]').forEach((cell) => {
+            cell.textContent = (asset.size / 1048576).toFixed(1) + ' MB';
+          });
+        });
+      })
+      .catch(() => {
+        /* Offline or rate limited: the prerendered release stays on screen. */
+      });
+  }
+</script>
