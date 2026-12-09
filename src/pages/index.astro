@@ -14,7 +14,7 @@ import { findApk, getLatestRelease } from '../lib/release';
 const release = await getLatestRelease();
 const apk = findApk(release.assets, 'arm64-v8a');
 
-const title = `${SITE.name} — local-first manga reader for Android (CBZ, ZIP)`;
+const title = SITE.name;
 const description =
   'Koma is a free, open-source manga and comic reader for Android. Open your own CBZ, ZIP and image folders — no account, no server, no bundled sources.';
 
