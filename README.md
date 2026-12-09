@@ -131,10 +131,22 @@ From Git repository → Continue with GitHub**, and pick `90377Sednaaa/koma-site
 Click **Deploy**. The site publishes to `https://koma-site.sedna90377.workers.dev`; a custom
 domain can be attached later. Cloudflare rebuilds on every push to `main`.
 
-The app repository holds `.github/workflows/notify-site.yml`. It fires on a published release and
-sends a `new_release` repository dispatch here using the `SITE_DISPATCH_TOKEN` secret, a fine-grained
-token with `Contents: write` on this repository. This repo's `.github/workflows/update-release.yml`
-then fetches the app's Releases API, commits `public/release.json` to `main`, and Cloudflare rebuilds.
+This repo's `.github/workflows/update-release.yml` fetches the app's Releases API, commits
+`public/release.json` to `main`, and Cloudflare rebuilds. It runs on four triggers:
+
+- **schedule** — every three hours. This is the one that cannot break, because it needs no secret:
+  the workflow reads the public Releases API with its own `GITHUB_TOKEN`. A release reaches the site
+  within three hours on its own.
+- **push to `main`** — any other change to the site also refreshes the release data.
+- **repository_dispatch `new_release`** — the fast path, seconds after publishing.
+- **workflow_dispatch** — run it by hand from the Actions tab.
+
+The fast path is optional. The app repository holds `.github/workflows/notify-site.yml`, which fires
+on a published release and sends that dispatch using the `SITE_DISPATCH_TOKEN` secret — a fine-grained
+token with `Contents: write` on this repository. **If that secret is missing the notification job
+fails, and the site still updates on the next scheduled run.** Create the secret only if the
+three-hour wait matters to you.
+
 If the app repo is not `90377Sednaaa/koma-reader`, set the `APP_REPO` repository variable here.
 
 Local builds have no `public/release.json`, so `src/lib/release.ts` falls back to the GitHub API and

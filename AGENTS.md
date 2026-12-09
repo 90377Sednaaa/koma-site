@@ -17,11 +17,15 @@ no client state, no backend. Deployed as a Cloudflare Worker with static assets 
 
 ## Release pipeline
 
-The app repo publishes a release, then `notify-site.yml` sends a `new_release` repository dispatch.
-This repo's `update-release.yml` fetches the app's Releases API and commits `public/release.json` to
-`main`. Cloudflare's Git integration sees that push and rebuilds. Set the `APP_REPO` variable if the
-app repo is not `koma-reader`, and give the app repo a `SITE_DISPATCH_TOKEN` with `Contents: write`
-on this repo.
+`update-release.yml` fetches the app's Releases API and commits `public/release.json` to `main`;
+Cloudflare's Git integration sees that push and rebuilds. It runs on a three-hour schedule, on every
+push to `main`, on a `new_release` repository dispatch, and by hand. **The schedule is the primary
+path**: it needs no cross-repo secret, so a release always reaches the site within three hours.
+
+The app repo's `notify-site.yml` dispatch is the optional fast path and needs `SITE_DISPATCH_TOKEN`
+(`Contents: write` on this repo) in the app repo. When that secret is absent the notification job
+fails, and the site still updates on the next scheduled run — do not treat the red run as a site
+outage. Set the `APP_REPO` variable if the app repo is not `koma-reader`.
 
 Internal links and public assets go through `sitePath()` from `src/consts.ts`, so a future Astro
 base can be added without rewriting the components. Keep `SITE.url` and `astro.config.mjs` `site` in
