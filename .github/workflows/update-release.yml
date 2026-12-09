@@ -43,6 +43,9 @@ jobs:
 
           # Write to a temporary file first: if the API call fails or is rate
           # limited, the committed release.json has to survive untouched.
+          # Download counters are deliberately left out: they change constantly,
+          # and every change would commit and rebuild the site for nothing. The
+          # file now moves only when the release itself does.
           if ! gh api "repos/$APP_REPO/releases/latest" --jq '{
             tag: .tag_name,
             publishedAt: .published_at,
@@ -54,8 +57,7 @@ jobs:
               | {
                   name: .name,
                   size: .size,
-                  url: .browser_download_url,
-                  downloads: .download_count
+                  url: .browser_download_url
                 }
             ]
           }' > public/release.json.tmp; then
