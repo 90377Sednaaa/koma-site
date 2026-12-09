@@ -23,8 +23,8 @@ export interface Release {
  * from it, so this stays correct as long as the naming scheme in release.yml
  * does (`koma-v<version>-<abi>.apk`). Bump it if a build ever runs offline.
  */
-const FALLBACK_TAG = 'v1.0.7';
-const FALLBACK_DATE = '2026-12-08';
+const FALLBACK_TAG = 'v1.0.9';
+const FALLBACK_DATE = '2026-12-09';
 
 function assetsForTag(tag: string): ReleaseAsset[] {
   const base = `${SITE.releasesUrl}/download/${tag}`;

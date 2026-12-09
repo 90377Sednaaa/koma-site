@@ -8,7 +8,7 @@ on:
   # path that cannot break: the workflow reads the public Releases API itself,
   # so a release reaches the site within three hours even with no secret.
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '17 */3 * * *'
   workflow_dispatch:
   repository_dispatch:
     types: [new_release]
