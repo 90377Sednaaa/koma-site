@@ -3,6 +3,12 @@ name: Update release data
 on:
   push:
     branches: [main]
+  # The app repo is supposed to send a `new_release` dispatch, but that needs a
+  # cross-repo token that can expire or never get created. This schedule is the
+  # path that cannot break: the workflow reads the public Releases API itself,
+  # so a release reaches the site within three hours even with no secret.
+  schedule:
+    - cron: '17 */3 * * *'
   workflow_dispatch:
   repository_dispatch:
     types: [new_release]
@@ -15,12 +21,15 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Set the APP_REPO variable to 90377Sednaaa/koma-reader if the app repo was renamed.
   APP_REPO: ${{ vars.APP_REPO || '90377Sednaaa/koma-reader' }}
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The workflow commits release.json back to main. That push would trigger
+    # this workflow again, so the commit it makes is ignored here.
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, 'update release.json')
     steps:
       - name: Check out site
         uses: actions/checkout@v4
@@ -31,7 +40,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p public
-          gh api "repos/$APP_REPO/releases/latest" --jq '{
+
+          # Write to a temporary file first: if the API call fails or is rate
+          # limited, the committed release.json has to survive untouched.
+          if ! gh api "repos/$APP_REPO/releases/latest" --jq '{
             tag: .tag_name,
             publishedAt: .published_at,
             url: .html_url,
@@ -46,8 +58,15 @@ jobs:
                   downloads: .download_count
                 }
             ]
-          }' > public/release.json
-          jq -e '.tag and (.assets | length > 0)' public/release.json > /dev/null
+          }' > public/release.json.tmp; then
+            rm -f public/release.json.tmp
+            echo "::error::Could not read the latest release of $APP_REPO. Keeping the existing release.json."
+            exit 1
+          fi
+
+          jq -e '.tag and (.assets | length > 0)' public/release.json.tmp > /dev/null
+          mv public/release.json.tmp public/release.json
+          echo "release: $(jq -r .tag public/release.json)"
 
       - name: Commit release.json if it changed
         run: |
