@@ -79,4 +79,12 @@ jobs:
             exit 0
           fi
           git commit -m "chore: update release.json from latest app release"
+
+          # Two triggers can overlap (a push and the schedule, say). If the push
+          # loses that race, rebase onto the commit that won and push again; both
+          # runs wrote the same tag, so the upstream copy is the correct one.
+          if git push; then
+            exit 0
+          fi
+          git pull --rebase -X theirs origin main
           git push
