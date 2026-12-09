@@ -399,19 +399,25 @@ samp {
   opacity: 1;
 }
 
-/* --- reveal (set by site.ts) ------------------------------------------- */
+/* --- reading progress ---------------------------------------------------
+   A 2px rule on the top edge. site.ts writes scaleX from the scroll
+   position; nothing here measures anything. */
 
-[data-reveal] {
+.progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 120;
+  height: 2px;
+  background: var(--ink);
   opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 0.8s var(--ease-out) var(--reveal-delay, 0s),
-    transform 0.8s var(--ease-out) var(--reveal-delay, 0s);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: opacity 0.4s var(--ease);
+  pointer-events: none;
 }
 
-[data-reveal].is-in {
-  opacity: 1;
-  transform: none;
+.progress.is-visible {
+  opacity: 0.5;
 }
 
 /* --- utilities ---------------------------------------------------------- */
@@ -596,9 +602,32 @@ samp {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
 
-  [data-reveal] {
-    opacity: 1;
-    transform: none;
-  }
+/* The reader's own switch, stored in localStorage and mirrored on <html> by
+   site.ts. It targets the decorative loops and the phone choreography rather
+   than everything, so the one-shot entrance and the progress rail keep working
+   and nothing is left hidden at opacity 0. */
+html[data-motion='off'] .hero-field__glow,
+html[data-motion='off'] .hero-field__canvas,
+html[data-motion='off'] .closing-glow,
+html[data-motion='off'] .sync__line i,
+html[data-motion='off'] .transfer__track i {
+  animation: none;
+  opacity: 1;
+}
+
+html[data-motion='off'] .hero-field__canvas {
+  display: none;
+}
+
+html[data-motion='off'] .u-phone,
+html[data-motion='off'] .r-phone,
+html[data-motion='off'] .mode-switch__thumb {
+  transition-duration: 0.01ms;
+}
+
+html[data-motion='off'] .sync__line i,
+html[data-motion='off'] .transfer__track i {
+  left: calc(100% - 5px);
 }

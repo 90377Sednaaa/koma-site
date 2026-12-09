@@ -2,6 +2,7 @@
 import '@fontsource-variable/instrument-sans/wght.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import { SITE, sitePath } from '../consts';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -12,30 +13,45 @@ interface Props {
   /** Path relative to the site root, e.g. `/og.png`. */
   image?: string;
   noindex?: boolean;
+  /** Show the reading progress rail. Only pages long enough to need it. */
+  progress?: boolean;
 }
 
 const {
-  title = SITE.name,
+  title = `${SITE.name} — local-first manga reader for Android`,
   description = SITE.description,
   image = sitePath('/og.png'),
   noindex = false,
+  progress = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const ogImage = new URL(image, SITE.url).href;
 
+/* Site-level identity. The product's own SoftwareApplication record lives on
+   the home page, where the release facts are available; this one names the
+   site and the person behind it, so the repo, the releases and the site read
+   as one entity. */
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: SITE.name,
-  applicationCategory: 'MultimediaApplication',
-  operatingSystem: `Android ${SITE.minAndroid}+`,
-  description: SITE.description,
-  url: SITE.url,
-  downloadUrl: `${SITE.releasesUrl}/latest`,
-  license: SITE.licenseUrl,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  author: { '@type': 'Person', name: SITE.author, url: `https://github.com/${SITE.author}` },
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE.url}/#website`,
+      name: SITE.name,
+      alternateName: 'Koma manga reader',
+      url: SITE.url,
+      description: SITE.description,
+      inLanguage: 'en',
+      publisher: { '@id': `${SITE.url}/#author` },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${SITE.url}/#author`,
+      name: SITE.author,
+      url: `https://github.com/${SITE.author}`,
+    },
+  ],
 };
 ---
 
@@ -47,7 +63,14 @@ const jsonLd = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {
+      noindex ? (
+        <meta name="robots" content="noindex, follow" />
+      ) : (
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+      )
+    }
+    <meta name="author" content={SITE.author} />
 
     <link rel="icon" href={sitePath('/favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={sitePath('/logo/Koma.png')} />
@@ -64,6 +87,8 @@ const jsonLd = {
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name} on Android: a local-first manga reader`} />
+    <meta property="og:locale" content="en" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -73,12 +98,21 @@ const jsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline>
       document.documentElement.classList.add('js', 'm-enter');
+      try {
+        if (localStorage.getItem('koma:motion') === 'off') {
+          document.documentElement.dataset.motion = 'off';
+        }
+      } catch (error) {
+        /* Storage can be blocked; the page simply starts with motion on. */
+      }
     </script>
+    <ClientRouter />
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
+    {progress && <div class="progress" data-progress aria-hidden="true"></div>}
     <SiteNav />
-    <main id="main">
+    <main id="main" transition:animate="fade">
       <slot />
     </main>
     <SiteFooter />

@@ -45,19 +45,6 @@ import { SITE, sitePath } from '../consts';
     background:
       radial-gradient(circle at 50% 50%, rgba(124, 77, 255, 0.2), transparent 56%),
       radial-gradient(circle at 42% 54%, rgba(255, 96, 120, 0.05), transparent 58%);
-    filter: blur(50px);
-    animation: closing-breathe 14s ease-in-out infinite alternate;
-  }
-
-  @keyframes closing-breathe {
-    from {
-      transform: translateX(-50%) scale(1);
-      opacity: 0.8;
-    }
-    to {
-      transform: translateX(-50%) scale(1.1);
-      opacity: 1;
-    }
   }
 
   .closing-inner {

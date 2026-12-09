@@ -31,6 +31,18 @@ const faqs = [
     a: `Android ${SITE.minAndroid} or newer. The arm64-v8a build covers almost every phone released since 2018; the universal build is the safe fallback.`,
   },
 ];
+
+/* The same seven answers, in the shape a search engine can quote. Kept beside
+   the list it describes so the two cannot drift apart. */
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.q,
+    acceptedAnswer: { '@type': 'Answer', text: faq.a },
+  })),
+};
 ---
 
 <section class="section faq" id="faq">
@@ -73,6 +85,8 @@ const faqs = [
     </div>
   </div>
 </section>
+
+<script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
 
 <style>
   .faq {

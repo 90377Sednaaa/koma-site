@@ -35,7 +35,6 @@ const panels = [
     <div class="unfold-bg__glow unfold-bg__glow--one"></div>
     <div class="unfold-bg__glow unfold-bg__glow--two"></div>
     <div class="unfold-bg__year">26</div>
-    <div class="unfold-bg__grain"></div>
   </div>
 
   <div class="wrap">
@@ -52,13 +51,6 @@ const panels = [
 
       <div class="unfold-head__side">
         <span class="pill">Computed on device</span>
-        <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">
-          <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
-            <path class="motion-toggle__pause" d="M3 2h2v8H3zM7 2h2v8H7z" fill="currentColor"></path>
-            <path class="motion-toggle__play" d="M3 2l7 4-7 4z" fill="currentColor"></path>
-          </svg>
-          <span data-motion-label>Pause motion</span>
-        </button>
       </div>
     </div>
 
@@ -110,6 +102,7 @@ const panels = [
               class="u-phone"
               type="button"
               data-unfold-phone={panel.id}
+              data-slot={index === 0 ? 'active' : index === 1 ? 'left' : 'right'}
               aria-label={`Show ${panel.label.toLowerCase()}`}
               aria-pressed={index === 0 ? 'true' : 'false'}
             >
@@ -119,7 +112,7 @@ const panels = [
                   alt={panel.alt}
                   width="449"
                   height="1024"
-                  loading={index === 0 ? 'eager' : 'lazy'}
+                  loading="lazy"
                 />
               </span>
             </button>
@@ -150,7 +143,6 @@ const panels = [
   .unfold-bg__glow {
     position: absolute;
     border-radius: 50%;
-    filter: blur(70px);
   }
 
   .unfold-bg__glow--one {
@@ -159,7 +151,6 @@ const panels = [
     width: 58vw;
     aspect-ratio: 1;
     background: radial-gradient(circle, rgba(124, 77, 255, 0.24), transparent 64%);
-    animation: unfold-drift-one 24s ease-in-out infinite alternate;
   }
 
   .unfold-bg__glow--two {
@@ -168,25 +159,6 @@ const panels = [
     width: 52vw;
     aspect-ratio: 1;
     background: radial-gradient(circle, rgba(124, 77, 255, 0.14), rgba(84, 120, 255, 0.07) 46%, transparent 68%);
-    animation: unfold-drift-two 30s ease-in-out infinite alternate;
-  }
-
-  @keyframes unfold-drift-one {
-    from {
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    to {
-      transform: translate3d(6%, 8%, 0) scale(1.12);
-    }
-  }
-
-  @keyframes unfold-drift-two {
-    from {
-      transform: translate3d(0, 0, 0) scale(1.05);
-    }
-    to {
-      transform: translate3d(-7%, -6%, 0) scale(0.96);
-    }
   }
 
   .unfold-bg__year {
@@ -201,14 +173,6 @@ const panels = [
     color: transparent;
     -webkit-text-stroke: 1px rgba(247, 242, 239, 0.05);
     user-select: none;
-  }
-
-  .unfold-bg__grain {
-    position: absolute;
-    inset: 0;
-    opacity: 0.05;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-    mix-blend-mode: overlay;
   }
 
   .unfold-head {
@@ -235,54 +199,6 @@ const panels = [
     gap: 10px;
     padding-top: 4px;
     flex: none;
-  }
-
-  .motion-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-height: 32px;
-    padding: 4px 10px;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    background: none;
-    color: var(--ink-muted);
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition:
-      color 0.25s var(--ease),
-      border-color 0.25s var(--ease);
-  }
-
-  .motion-toggle:hover {
-    color: var(--ink);
-    border-color: var(--line);
-  }
-
-  .motion-toggle:focus-visible {
-    color: var(--ink);
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-    border-radius: 999px;
-  }
-
-  .motion-toggle__play {
-    display: none;
-  }
-
-  .unfold[data-motion='off'] .motion-toggle__play {
-    display: block;
-  }
-
-  .unfold[data-motion='off'] .motion-toggle__pause {
-    display: none;
-  }
-
-  .unfold[data-motion='off'] .unfold-bg__glow {
-    animation-play-state: paused;
   }
 
   .unfold-grid {
@@ -440,31 +356,67 @@ const panels = [
     position: relative;
     align-self: stretch;
     min-height: clamp(460px, 46vw, 640px);
+
+    /* Every measurement is a percentage of the stage width, expressed in
+       container units, so the phones can be placed with transform alone. The
+       previous version animated left/top/width and paid for a layout pass on
+       three phones for every frame of a 185vh sequence. */
+    container-type: inline-size;
+    --w: 42;      /* width of the active phone */
+    --s: 0.643;   /* 27 / 42: the scale an idle phone rests at */
+    --x-a: 29;    /* active slot */
+    --x-l: 0;
+    --x-r: 73;
+    --y-i: 16;
   }
 
   .unfold-stage__glow {
     position: absolute;
     inset: 4% 8% 2%;
     background: radial-gradient(ellipse at 50% 50%, rgba(124, 77, 255, 0.2), transparent 66%);
-    filter: blur(34px);
   }
 
   .u-phone {
     position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--w) * 1cqw);
     margin: 0;
     padding: 0;
     border: 0;
     background: none;
     cursor: pointer;
-    transform-origin: center;
+    transform-origin: 0 0;
     transition:
-      left 0.75s var(--ease-out),
-      top 0.75s var(--ease-out),
-      width 0.75s var(--ease-out),
+      transform 0.75s var(--ease-out),
       opacity 0.55s var(--ease),
-      filter 0.55s var(--ease),
-      z-index 0s 0.35s;
-    will-change: left, top, width;
+      filter 0.55s var(--ease);
+  }
+
+  .u-phone[data-slot='active'] {
+    transform: translate(calc(var(--x-a) * 1cqw), 0);
+    z-index: 4;
+    opacity: 1;
+    filter: none;
+  }
+
+  .u-phone[data-slot='left'] {
+    transform: translate(calc(var(--x-l) * 1cqw), calc(var(--y-i) * 1cqw)) scale(var(--s));
+    z-index: 1;
+    opacity: 0.45;
+    filter: saturate(0.8) brightness(0.72);
+  }
+
+  .u-phone[data-slot='right'] {
+    transform: translate(calc(var(--x-r) * 1cqw), calc(var(--y-i) * 1cqw)) scale(var(--s));
+    z-index: 1;
+    opacity: 0.45;
+    filter: saturate(0.8) brightness(0.72);
+  }
+
+  .u-phone[data-slot='left']:hover,
+  .u-phone[data-slot='right']:hover {
+    opacity: 0.72;
   }
 
   .u-phone__frame {
@@ -483,77 +435,6 @@ const panels = [
     height: auto;
     border-radius: 27px;
     background: #050505;
-  }
-
-  .u-phone[data-unfold-phone='year'] {
-    left: 1%;
-    top: 17%;
-    width: 27%;
-    z-index: 1;
-    opacity: 0.45;
-    filter: saturate(0.8) brightness(0.72);
-  }
-
-  .u-phone[data-unfold-phone='month'] {
-    left: 32%;
-    top: 0;
-    width: 39%;
-    z-index: 3;
-    opacity: 1;
-  }
-
-  .u-phone[data-unfold-phone='mile'] {
-    left: 74%;
-    top: 17%;
-    width: 27%;
-    z-index: 1;
-    opacity: 0.45;
-    filter: saturate(0.8) brightness(0.72);
-  }
-
-  .unfold-stage[data-active='year'] .u-phone[data-unfold-phone='year'],
-  .unfold-stage[data-active='month'] .u-phone[data-unfold-phone='month'],
-  .unfold-stage[data-active='mile'] .u-phone[data-unfold-phone='mile'] {
-    left: 29%;
-    top: 0;
-    width: 42%;
-    z-index: 4;
-    opacity: 1;
-    filter: none;
-  }
-
-  .unfold-stage[data-active='year'] .u-phone[data-unfold-phone='month'],
-  .unfold-stage[data-active='month'] .u-phone[data-unfold-phone='year'] {
-    left: 0;
-    top: 16%;
-    width: 27%;
-    z-index: 1;
-    opacity: 0.45;
-    filter: saturate(0.8) brightness(0.72);
-  }
-
-  .unfold-stage[data-active='year'] .u-phone[data-unfold-phone='mile'],
-  .unfold-stage[data-active='month'] .u-phone[data-unfold-phone='mile'],
-  .unfold-stage[data-active='mile'] .u-phone[data-unfold-phone='month'] {
-    left: 73%;
-    top: 16%;
-    width: 27%;
-    z-index: 1;
-    opacity: 0.45;
-    filter: saturate(0.8) brightness(0.72);
-  }
-
-  .unfold-stage[data-active='mile'] .u-phone[data-unfold-phone='year'] {
-    left: 0;
-    top: 16%;
-    width: 27%;
-    z-index: 1;
-    opacity: 0.45;
-    filter: saturate(0.8) brightness(0.72);
-  }
-
-  .u-phone:hover {
-    filter: brightness(1.08);
   }
 
   .u-phone:focus-visible {
@@ -613,27 +494,10 @@ const panels = [
       width: calc(100% + var(--gutter) * 2);
       margin-inline: calc(var(--gutter) * -1);
       aspect-ratio: 1 / 1.33;
-    }
-
-    .u-phone[data-unfold-phone='year'],
-    .u-phone[data-unfold-phone='mile'],
-    .unfold-stage[data-active='year'] .u-phone[data-unfold-phone='month'],
-    .unfold-stage[data-active='month'] .u-phone[data-unfold-phone='year'],
-    .unfold-stage[data-active='year'] .u-phone[data-unfold-phone='mile'],
-    .unfold-stage[data-active='month'] .u-phone[data-unfold-phone='mile'],
-    .unfold-stage[data-active='mile'] .u-phone[data-unfold-phone='month'],
-    .unfold-stage[data-active='mile'] .u-phone[data-unfold-phone='year'] {
-      width: 21%;
-      top: 15%;
-      opacity: 0.3;
-    }
-
-    .unfold-stage[data-active='year'] .u-phone[data-unfold-phone='year'],
-    .unfold-stage[data-active='month'] .u-phone[data-unfold-phone='month'],
-    .unfold-stage[data-active='mile'] .u-phone[data-unfold-phone='mile'] {
-      left: 21%;
-      top: 0;
-      width: 58%;
+      --w: 58;
+      --s: 0.362;
+      --x-a: 21;
+      --y-i: 20;
     }
 
     .u-phone__frame {
@@ -647,12 +511,18 @@ const panels = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .unfold-bg__glow {
-      animation: none;
+    /* No pinned sequence: the section is its own height and the tabs are the
+       only control, which is what a reader who asked for less motion wants. */
+    .unfold-focus {
+      min-height: 0;
     }
 
-    .motion-toggle {
-      display: none;
+    .unfold-grid {
+      position: static;
+    }
+
+    .u-phone {
+      transition: none;
     }
   }
 </style>

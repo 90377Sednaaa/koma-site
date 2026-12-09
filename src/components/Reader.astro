@@ -49,6 +49,7 @@ const points = [
           class="r-phone r-phone--paged"
           type="button"
           data-reader-phone="paged"
+          data-slot="front"
           aria-label="Show paged reading mode"
           aria-pressed="true"
         >
@@ -67,6 +68,7 @@ const points = [
           class="r-phone r-phone--webtoon"
           type="button"
           data-reader-phone="webtoon"
+          data-slot="back"
           aria-label="Show webtoon reading mode"
           aria-pressed="false"
         >
@@ -194,13 +196,18 @@ const points = [
   .reader-stage {
     position: relative;
     min-height: clamp(460px, 47vw, 650px);
+
+    /* Same reason as the Unfold stage: the two phones trade places with
+       transform, so nothing reflows between paged and webtoon. */
+    container-type: inline-size;
+    --w: 48;
+    --s: 0.854;
   }
 
   .reader-stage__glow {
     position: absolute;
     inset: 4% 0 6%;
     background: radial-gradient(ellipse at 42% 48%, rgba(124, 77, 255, 0.16), transparent 64%);
-    filter: blur(36px);
   }
 
   .reader-stage__floor {
@@ -216,18 +223,47 @@ const points = [
 
   .r-phone {
     position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--w) * 1cqw);
     margin: 0;
     padding: 0;
     border: 0;
     background: none;
     cursor: pointer;
+    transform-origin: 0 0;
     transition:
-      left 0.75s var(--ease-out),
-      top 0.75s var(--ease-out),
-      width 0.75s var(--ease-out),
+      transform 0.75s var(--ease-out),
       opacity 0.5s var(--ease),
       filter 0.5s var(--ease);
-    will-change: left, top, width;
+  }
+
+  .r-phone--paged {
+    --x-f: 2;
+    --y-f: 4;
+    --x-b: 1;
+    --y-b: 15;
+  }
+
+  .r-phone--webtoon {
+    --x-f: 50;
+    --y-f: 4;
+    --x-b: 57;
+    --y-b: 15;
+  }
+
+  .r-phone[data-slot='front'] {
+    transform: translate(calc(var(--x-f) * 1cqw), calc(var(--y-f) * 1cqw));
+    z-index: 3;
+    opacity: 1;
+    filter: none;
+  }
+
+  .r-phone[data-slot='back'] {
+    transform: translate(calc(var(--x-b) * 1cqw), calc(var(--y-b) * 1cqw)) scale(var(--s));
+    z-index: 2;
+    opacity: 0.55;
+    filter: saturate(0.8) brightness(0.72);
   }
 
   .r-phone__frame {
@@ -252,40 +288,6 @@ const points = [
 
   .r-phone:hover img {
     transform: scale(1.02);
-  }
-
-  .r-phone--paged {
-    left: 2%;
-    top: 4%;
-    width: 48%;
-    z-index: 3;
-  }
-
-  .r-phone--webtoon {
-    left: 57%;
-    top: 14%;
-    width: 41%;
-    z-index: 2;
-    opacity: 0.55;
-    filter: saturate(0.8) brightness(0.72);
-  }
-
-  .reader-stage[data-active='webtoon'] .r-phone--paged {
-    left: 1%;
-    top: 14%;
-    width: 41%;
-    z-index: 2;
-    opacity: 0.55;
-    filter: saturate(0.8) brightness(0.72);
-  }
-
-  .reader-stage[data-active='webtoon'] .r-phone--webtoon {
-    left: 50%;
-    top: 4%;
-    width: 48%;
-    z-index: 3;
-    opacity: 1;
-    filter: none;
   }
 
   .r-phone:focus-visible {
@@ -383,26 +385,22 @@ const points = [
       width: calc(100% + var(--gutter) * 2);
       margin-inline: calc(var(--gutter) * -1);
       aspect-ratio: 1 / 1.27;
+      --w: 55;
+      --s: 0.836;
     }
 
     .r-phone--paged {
-      left: 3%;
-      width: 55%;
+      --x-f: 3;
+      --y-f: 5;
+      --x-b: -6;
+      --y-b: 18;
     }
 
     .r-phone--webtoon {
-      left: 60%;
-      width: 46%;
-    }
-
-    .reader-stage[data-active='webtoon'] .r-phone--paged {
-      left: -6%;
-      width: 46%;
-    }
-
-    .reader-stage[data-active='webtoon'] .r-phone--webtoon {
-      left: 42%;
-      width: 55%;
+      --x-f: 42;
+      --y-f: 5;
+      --x-b: 60;
+      --y-b: 18;
     }
 
     .r-phone__frame {

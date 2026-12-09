@@ -8,15 +8,56 @@ import LocalFirst from '../components/LocalFirst.astro';
 import Install from '../components/Install.astro';
 import Faq from '../components/Faq.astro';
 import Closing from '../components/Closing.astro';
-import { getLatestRelease } from '../lib/release';
+import { SITE } from '../consts';
+import { findApk, getLatestRelease } from '../lib/release';
 
 const release = await getLatestRelease();
+const apk = findApk(release.assets, 'arm64-v8a');
+
+const title = `${SITE.name} — local-first manga reader for Android (CBZ, ZIP)`;
+const description =
+  'Koma is a free, open-source manga and comic reader for Android. Open your own CBZ, ZIP and image folders — no account, no server, no bundled sources.';
+
+/* The product record. Every value here is a fact the page already states: the
+   version and file size come from the same release the download button reads,
+   and there is no rating or review count, because none exist. */
+const softwareLd = {
+  '@context': 'https://schema.org',
+  '@type': ['SoftwareApplication', 'MobileApplication'],
+  name: SITE.name,
+  alternateName: ['Koma manga reader', 'Koma comic reader'],
+  applicationCategory: 'MultimediaApplication',
+  applicationSubCategory: 'Manga and comic reader',
+  operatingSystem: `Android ${SITE.minAndroid}+`,
+  description: SITE.description,
+  url: SITE.url,
+  downloadUrl: apk?.url ?? `${SITE.releasesUrl}/latest`,
+  installUrl: SITE.releasesUrl,
+  softwareVersion: release.tag,
+  ...(apk?.size ? { fileSize: `${(apk.size / 1048576).toFixed(1)} MB` } : {}),
+  screenshot: [
+    `${SITE.url}/screenshots/home.webp`,
+    `${SITE.url}/screenshots/title.webp`,
+    `${SITE.url}/screenshots/reader-horizontal.webp`,
+  ],
+  featureList: [
+    'Reads CBZ, ZIP and plain image folders',
+    'Paged and webtoon reading modes',
+    'On-device reading statistics and yearly recap',
+    'No account, no telemetry, no bundled content sources',
+    'Imports and exports Mihon .tachibk backups',
+    'Optional AniList progress sync',
+  ],
+  license: SITE.licenseUrl,
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  author: { '@type': 'Person', name: SITE.author, url: `https://github.com/${SITE.author}` },
+  sameAs: [SITE.repoUrl, SITE.releasesUrl],
+};
 ---
 
-<Base
-  title="Koma"
-  description="A local-first manga and comic reader for Android. Read .cbz, .zip and image folders with no account, no server, and no bundled sources. Free, open source, Android 7.0 and up."
->
+<Base title={title} description={description} progress>
+  <script type="application/ld+json" set:html={JSON.stringify(softwareLd)} />
   <Hero release={release} />
   <Features />
   <Unfold />

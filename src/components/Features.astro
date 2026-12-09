@@ -81,7 +81,11 @@ const features = [
         </div>
         <div class="zero-figure" aria-hidden="true">
           <span class="zero-figure__number">0</span>
-          <span class="zero-figure__list">scrapers<br />repositories<br />defaults</span>
+          <span class="zero-figure__list">
+            <span>scrapers</span>
+            <span>repositories</span>
+            <span>defaults</span>
+          </span>
         </div>
       </article>
 
@@ -209,7 +213,8 @@ const features = [
       background-color 0.35s var(--ease);
   }
 
-  .card:hover {
+  .card:hover,
+  .card:focus-within {
     border-color: var(--line-strong);
     transform: translateY(-2px);
     background-color: #0d0e11;
@@ -295,8 +300,9 @@ const features = [
     transition: transform 0.8s var(--ease-out);
   }
 
-  .card--a:hover .card__shelf img {
-    transform: translateY(-8px) scale(1.015);
+  .card--a:hover .card__shelf img,
+  .card--a:focus-within .card__shelf img {
+    transform: translateY(-8px) scale(1.02);
   }
 
   .file-tag {
@@ -349,6 +355,7 @@ const features = [
   }
 
   .zero-figure__list {
+    display: grid;
     padding-bottom: 4px;
     font-family: var(--font-mono);
     font-size: 0.625rem;
@@ -357,6 +364,40 @@ const features = [
     text-transform: uppercase;
     text-align: right;
     color: var(--ink-faint);
+  }
+
+  /* The claim, drawn: a rule crosses each line as the card is reached, so the
+     zero is stated rather than decorated. */
+  .zero-figure__list span {
+    position: relative;
+  }
+
+  .zero-figure__list span::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 52%;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .card--b:hover .zero-figure__list span::after,
+  .card--b:focus-within .zero-figure__list span::after {
+    transform: scaleX(1);
+  }
+
+  .card--b:hover .zero-figure__list span:nth-child(2)::after,
+  .card--b:focus-within .zero-figure__list span:nth-child(2)::after {
+    transition-delay: 0.06s;
+  }
+
+  .card--b:hover .zero-figure__list span:nth-child(3)::after,
+  .card--b:focus-within .zero-figure__list span:nth-child(3)::after {
+    transition-delay: 0.12s;
   }
 
   /* --- card C: verification --------------------------------------------- */
@@ -440,11 +481,7 @@ const features = [
     height: 5px;
     border-radius: 50%;
     background: var(--ink-faint);
-    transition: left 0.8s var(--ease-out);
-  }
-
-  .card--d:hover .transfer__track i {
-    left: calc(100% - 5px);
+    animation: sync-dot 3.2s var(--ease) infinite;
   }
 
   .transfer__state {
@@ -698,9 +735,15 @@ const features = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .sync__line i {
+    .sync__line i,
+    .transfer__track i {
       animation: none;
       left: 50%;
+    }
+
+    .zero-figure__list span::after {
+      transition: none;
+      transform: scaleX(1);
     }
   }
 </style>
