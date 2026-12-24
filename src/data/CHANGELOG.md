@@ -1,0 +1,138 @@
+# Changelog
+
+All notable user-facing changes to Koma are documented in this file.
+
+## [Unreleased]
+
+## [1.1.2] - 2026-12-24
+
+### Added
+- **Opt-in `Balanced` page-turn feel:** Added a third **Balanced** option (`240 ms` settle floor, `4.0×` velocity scaling, `260 ms` tap turns) alongside the untouched default **Smooth** (`340 ms` / `4.5×` / `360 ms`) and **Snappy** (`16 ms` / `4.0×` / `200 ms`) presets in both Reader Settings and Profile → Reader Settings.
+- **Per-tracker auto-track on save:** Added an **Auto-track when saved** toggle in **Integrations** with per-tracker chips (**AniList**, **MyAnimeList**, **Kitsu**, **MangaUpdates**) so you can pick exactly which connected trackers automatically link when saving a title to your library.
+- **Direct Reading History resume:** Tapping the play button on a Reading History entry now launches the reader directly (falling back to the series page when the source is unavailable).
+- **Android 14+ predictive back & crash log redaction:** Enabled `android:enableOnBackInvokedCallback="true"` with `PopScope` predictive back and non-blocking exit progress flushing, plus automatic redaction of bearer tokens, cookies, JWTs, secrets, URL paths/queries, and device paths in exported crash logs.
+
+### Improved
+- **Discover source browse view:** Redesigned single-source browsing with a compact header (source switcher, search, grid/list layout toggle, and overflow menu), quick **Popular**, **Latest**, and **Filter** pills, and list-mode shimmer skeletons.
+- **WebView header & performance:** Compacted the in-app WebView header to show the source title and scheme-stripped URL (tap to inspect or copy the full URL), streamlined trailing toolbar actions, applied the theme surface background up front, and throttled progress and title updates.
+- **Homepage & Feed shimmer skeletons:** Upgraded shimmer contrast across Light, Dark, and AMOLED themes (preserving the `#000000` AMOLED base and respecting Reduced Motion), added shimmer skeletons to unified Feed loading cards, and matched the Home skeleton to the live layout.
+- **Reader smoothness, GPU efficiency & memory budgeting:** Removed dual `BackdropFilter` GPU blur passes from reader top/bottom bars (using clean `90%` opaque dark surfaces), aligned sheet entrance animation duration (`460 ms`) with its spring physics, cleared hardcoded high-refresh display-mode locking so Android/LTPO adapts dynamically, narrowed `ThemeProvider` rebuilds in `ReaderScreen` via `context.select`, deferred `immersiveSticky` until route entry completes, and scaled chapter prebuffering to the active `ImageCache` budget.
+- **Tall-strip tiling, prefetch & scrubber responsiveness:** Added ref-counted native `cancelSlice` cancellation and unconditional JPEG tile output on `koma/image_region`, deferred tall-strip layout swaps while scrolling, unblocked one slot for `anchor + 1` during active page loads, upgraded `MihonReaderSlider` to live preview during drags and commit on release, tightened zoomed edge-drag deadzone (`18 px → 10 px`) with `VelocityTracker` velocity continuity, and handed zoomed vertical fling overflow smoothly to the chapter strip.
+- **Security, APK hygiene & cleanup:** Set `android:allowBackup="false"` and `android:usesCleartextTraffic="false"` in `AndroidManifest.xml`, kept README-only `assets/logo/koma_logo.svg` out of the APK bundle, switched the MangaDex User-Agent to use `BuildConfig.VERSION_NAME`, removed unused dead files and helpers, and consolidated duplicate Dart and Kotlin test suites.
+
+### Fixed
+- **Home Feed "See all" Latest redirect:** Tapping **See all** on a **Latest** rail now opens Discover on the **Latest** feed instead of defaulting back to **Popular**.
+- **Reader settings slider truncation:** Stacked slider labels and tabular values above full-width tracks so controls like **Controls zone** no longer truncate or overflow on narrow screens.
+
+## [1.1.1] - 2026-12-22
+
+### Added
+- **Headless background library updates:** `BackgroundUpdateJobService` and `HeadlessLibraryUpdateRunner` execute real native chapter sweeps in Kotlin against `koma_store_v1.db` (WAL-safe) with progress notifications, grouped per-title alerts (**Open**, **Mark read**, **Download** actions), and a persistent **Update Errors** screen.
+- **Unified Home (`Feed ⇄ Discover`), Updates nav tab & Saved Searches:** Merged Home and Search into a swipeable **Home** screen (**Feed** first with **Continue Reading** preserved, plus up to 20 reorderable Popular, Latest, and Saved Search rails with instant SWR snapshot hydration; swipe or tap **Discover** for catalog search and per-source saved searches with long-press **Pin to Feed** and **Delete**), and promoted **Updates** to the main navigation bar (`Home · Library · Updates · Profile`) with a live unread badge.
+- **Mass Migration Engine & Migrate-by-Source Hub:** Added **Profile → Migrate library** (and a multi-select **Mass migrate** shortcut inside `MigrationSheet`) featuring missing/uninstalled source badges, drag-reorderable target priority, selective transfer flags, `<= maxChapterRead` progress backfill, and local tracker link rekeying.
+- **Reading & library tools:** Added day-grouped **Reading History** with session duration, **Upcoming Release Calendar**, **Settings Search**, **App Lock** (biometric/PIN with blur-on-switch), **Android Home-Screen Widgets** (Continue Reading & Updates), **Adaptive Cover Theming**, **Periodic Auto-Backup Scheduler**, **CBZ `ComicInfo.xml` metadata**, **Library Group By** (Source / Status / Tracker), and a responsive **Tablet Navigation Rail**.
+
+### Improved
+- **Toolchain & dependencies:** Upgraded to Flutter `3.50.4`, Dart `3.14.4`, `material_ui`, AGP `9.3.1`, Gradle `9.5.0`, and Kotlin `2.4.20`.
+- **Extensions, Suggestions & database:** Added extension update notifications with **Update all**, actual extension repository provider names in Extension Info, progressive loading in Similar Series, SQLite schema v8 (`PRAGMA foreign_keys = ON`, cascade-safe download UPSERTs, hot bookmark columns, partial unread chapter index), per-host rate limiting, and timed image URL caching.
+- **UI, navigation & Download settings polish:** Added scroll-reactive frosted glass top bars (zero blur at rest) to **Home** and **Updates**; added custom 24×24 frameless duotone animated navigation icons (with replay-on-retap and Reduced Motion support) inside a wider concentric active pill; redesigned the **Tracking** bottom sheet with clear tonal surface separation, progress bars, balanced control rows, and a refined link search view; added persistent disk & memory source logo caching; added a smooth swipe-tracking `Feed ⇄ Discover` toggle, unified **Sources & feeds** pill, and full-row tappable title-scale Feed headers; compacted the Discover search bar and filter controls; standardized bare top-bar back arrows across pushed screens; and unified download preferences (**Wi-Fi only**, **Auto-download ahead**, **Keep last read chapters**) under **Settings → Downloads** with a quick shortcut in the Download Queue.
+
+### Fixed
+- **App Lock, Library, offline downloads, Similar Series, toggle & reader hardening:** Fixed **App Lock** (`USE_BIOMETRIC` permission, opening Settings re-locking an unlocked session, `BIOMETRIC_WEAK | DEVICE_CREDENTIAL` compatibility, prompt lifecycle bounces, and safe lockout recovery); removed the **New chapters** filter pill in **Library → Saved** and the bottom-right cover play button; and fixed offline downloaded chapters jumping to the final page on open, **Discover** pill right-edge clipping in the `Feed ⇄ Discover` toggle, invisible `surfaceHigh` pill contrast inside the **Tracking** bottom sheet, Similar Series mismatched click navigation, reader auto-retry/backoff and chapter/page cache races, Cloudflare challenge URL handling, MangaDex User-Agent compliance, and multi-tracker score-format & rate-limit handling.
+
+## [1.1.0] - 2026-12-19
+
+### Added
+- **Multi-tracker sync (AniList, MyAnimeList, Kitsu & MangaUpdates):** Zero-secret login for all four trackers (AniList Implicit Grant, MyAnimeList OAuth2 PKCE, Kitsu Password Grant, and MangaUpdates API v1 session login) with tokens stored in Android Keystore, plus a per-manga multi-tracker tracking sheet letting you link multiple trackers simultaneously to a single title and fan out chapter progress, statuses, and ratings.
+- **4-source free recommendations & suggestions:** Browse recommendations and related titles powered by AniList, MyAnimeList (Jikan), Kitsu, and MangaUpdates side-by-side (with consensus ranking and source filter pills) or pick any individual source from **Integrations → Discovery** or **Suggestions**.
+
+### Improved
+- **Integrations & backup compatibility:** Redesigned Integrations with official tracker brand marks and grouped tracker rows, updated multi-tracker status/rating/profile copy and Privacy Policy, and extended `.tachibk` (Mihon sync IDs `1`/`2`/`3`/`7`) and Koma JSON backups to export and restore all linked trackers and remote entry IDs losslessly.
+
+### Fixed
+- **Tracker & backup hardening:** Prevented non-AniList tracker IDs from being exported as AniList IDs, eliminated Kitsu/MangaUpdates initial-bind duplicate entry races, isolated per-tracker 401 session expiration (`reconnectNeeded`) with toast feedback, added MangaUpdates rating clearing (`DELETE`), and made Kitsu mapping lookups fall back cleanly to title search on upstream errors.
+
+## [1.0.13] - 2026-12-19
+
+### Improved
+- **Smaller app size (~5.8 MB saved):** Removed the unused legacy splash JPEG and converted empty-state sticker artwork to compressed alpha WebP assets (4.58 MB down to ~152 KB).
+- **Smoother reader, memory use & image loading:** Fixed a native GPU `ui.Image` handle leak on paged manga pages, eliminated full-resolution double-decoding in `ReaderPageImage`, stopped off-screen `BackdropFilter` and resting shader ALU work, added concurrency caps and deduplication to native tall-strip slicing, and reduced unnecessary rebuilds across Details, Library, Unfold Archive, Search, Settings, and Data & Storage.
+- **Faster networking, downloads & startup:** Moved native rate limiting to a network interceptor so OkHttp cache hits return immediately with cancellable waits, switched native image/RxJava requests to cancellable async calls, parallelized extension repository refreshes, hoisted hot-path RegExps and batched chapter/read-event deletions, skipped redundant `updates` table rewrites on mark-read, capped cached home snapshots, and bounded boot snapshot hydration.
+
+### Fixed
+- **Vertical zoom scroll-lock across chapters:** Switching chapters while zoomed in vertical mode now properly resets zoom, pan offset, and active zoom lock so the new chapter scrolls normally.
+- **Reading stats heatmap & streaks across DST:** Switched stats day arithmetic to local calendar days and consistent `.toLocal()` bucketing so Daylight Saving Time transitions no longer break streaks or drop heatmap cells.
+- **Backup, tracker & migration reliability:** Serialized and batched local tracker mapping writes, surfaced backup restore write errors instead of silently swallowing them, awaited tracker mapping restores, cleaned up superseded pre-canonical duplicate keys on merge, re-keyed muted update entries, guarded source migration against stale async responses while preserving ratings/IDs/update strategy without double-counting completed stats, hardened AniList queue prioritization and JSON parsing, and fixed CJK title deduplication during AniList imports.
+
+## [1.0.12] - 2026-12-12
+
+### Improved
+- **Compact hub rows:** **Settings**, **About** and **Data & Storage** now use the same row density as **Profile**. Settings and Data & Storage inherit it from the shared list tile, and About's rows adopt the same metrics, so a two-line row measures 55 dp on every hub screen instead of three different heights.
+
+### Fixed
+- **First swipe after opening a chapter snapping back:** The release velocity reported at the end of a drag can read near-zero while the frame clock is loaded — the first second after a chapter mounts, with pages still decoding — because pointer resampling rewrites event timestamps onto vsync boundaries. `FastPageScrollPhysics` now falls back to the gesture's own wall-clock speed (measured from raw pointer down/move timestamps) when the framework velocity lands under the commit threshold, so a fast flick turns the page instead of gliding back to the one it started on. The 25 dp minimum travel gate still applies, so a short twitch cannot turn a page, and a trustworthy framework velocity always wins over the fallback.
+- **Vertical reading forgetting your place:** A webtoon chapter always resumed at the top, no matter how far down you had scrolled. The strip tracked the page correctly and could restore one, but every progress write clamped it to `0`, so the bookmark, the **Continue** button and the chapter list all believed you were on page 1. Vertical now saves the real page, so a strip reopens where you left it and **Vertical → Horizontal** keeps your place across sessions too.
+- **Chapter picked from the chapter list opening the wrong chapter:** While a chapter opened from the in-reader chapter list was still fetching its pages, the outgoing page stayed on screen and its transient swipe indices were still processed. A swipe that landed on a chapter trigger could start a second open and discard the chapter that was picked. The reader now ignores those indices for both entry paths (chapter list and edge swipe), using the same loading signal that every open clears.
+
+## [1.0.11] - 2026-12-10
+
+### Fixed
+- **Fast flicks snapping back on any page:** Measured fling distance from raw `PointerDown → PointerUp` travel (matching AndroidX `ViewPager` / Mihon `DirectionalViewPager`) instead of post-touch-slop scroll delta, so very fast 1–2 frame flicks right after opening a chapter no longer get rejected and snapped back.
+- **Fast swipes right after opening a chapter & Page 1 → Page 2 stalls:** Fixed front-chain insertion so a background previous-chapter load no longer invalidates the active layout mid-swipe, cancels an active drag with a post-frame jump, or traps a reader resting on **PREVIOUS** onto `START OF BOOK`. Deferred idle fallback rebuilds while a finger drag is active.
+- **Mihon-style 2-page transition hysteresis:** The **FINISHED** / **PREVIOUS** panel between chapters now holds its orientation across immediate edge bounce-backs and only flips after advancing 2 pages into the destination chapter (or 2 pages back into the previous chapter), giving chapter boundaries room to breathe without flip-flopping on Page 1.
+- **Fast back-and-forth between chapters:** When the previous chapter is already loaded, its pages join the reader's swipe chain directly in front of the current chapter — crossing between chapters pages through one continuous list (like Mihon) instead of remounting the reader on every crossing. Both neighbour page lists start warming the moment a chapter opens.
+- **Vertical mode page indicator:** Replaced cumulative height-sum estimation with live viewport hit-testing of mounted `ListView` tiles (matching Mihon's `LinearLayoutManager`), eliminating page counter drift across async image decodes, mid-chapter resumes, and chapter transitions. Resting on the **PREVIOUS** panel also reports the first page cleanly.
+
+## [1.0.10] - 2026-12-09
+
+### Improved
+- **Integrations sync results:** Removed the colored status dots and `"Tap a number for titles"` hint from the **Sync results** card for a cleaner layout, and added long-press to copy any comic title in the details bottom sheet.
+
+### Fixed
+- **Reader Previous / Finished panel swipe delays:** Resolved previous-chapter page lists before downloading next-chapter preview images and stopped blocking warm chapter switches on progress writes, so navigating back and forth across **PREVIOUS** and **FINISHED** panels stays immediate.
+- **Chapter open blink on Frame 1:** Anchored paged and vertical scroll controllers directly onto the opening/resumed page before mounting so opening a chapter no longer briefly flashes the **PREVIOUS** or **START OF BOOK** screen.
+
+## [1.0.9] - 2026-12-09
+
+### Added
+- **Koma Expressions:** New loading, finishing, and previous-chapter artwork, including three randomly chosen static loading illustrations. Added an **Appearance → Koma expressions** toggle that hides reader and empty-state mascots while keeping the Koma brand mark.
+- **Sync results details:** The Integrations summary now opens a title list when you tap a stat, so you can see exactly which series synced, updated, or lost their mapping.
+
+### Improved
+- **Integrations sync summary:** Replaced the floating stat pills with one compact **Sync results** card, and toned the connection status chip down to a neutral pill with a semantic dot.
+- **Reader artwork size:** Replaced the heavyweight source PNGs with compressed WebP assets (roughly 8 MB down to under 0.5 MB).
+- **Updates tiles:** Removed the trailing play shortcut so the row itself is the only tap target for opening a title.
+
+### Fixed
+- **Updates swipe reveal:** Swiping an update now shows an opaque, high-contrast green **Mark read** action instead of a dark gap that read as a black background.
+
+## [1.0.8] - 2026-12-08
+
+### Improved
+- **In-app Update & What's New screens:** Promoted release notes from a cramped modal dialog to a dedicated full-screen page with sticky bottom actions, grouped Markdown section headings, bold/code formatting, nested sub-bullets, and a **Skip this version** option.
+- **GitHub release notes workflow:** Release CI now extracts curated version notes directly from `CHANGELOG.md` and appends an APK selection tip for `arm64-v8a` vs. `universal` builds.
+- **Title Details:** Removed the collapsible Chapters accordion and nested scroll trap so chapters scroll smoothly with the rest of the page, capped at 30 chapters per page with top and bottom pagination controls.
+  - Streamlined the **Jump to Page** sheet by removing the redundant chapter search input for instant 1-tap page switching.
+  - Converted Genre chips and the Tracker / Status / Rate bar into single-line horizontally scrollable rows so items never orphan onto a second line.
+- **Library & Chapter Updates:** Consolidated update filters by removing the redundant **Skip On-Hold titles** toggle (now managed solely in **Statuses included in updates**), narrowing **Skip finished or cancelled series** to publication status only, and adding a **Last updated** sync timestamp inside the **Automatic Schedule** card.
+- **Backup & Restore:** Replaced ragged Export `FilterChip`s with a compact vertical checklist, replaced Automatic local backups pills with labeled full-width segmented controls for **Frequency** and **Format**, standardized typography onto `KomaText`, and formatted snapshot rows with human-readable timestamps.
+
+### Fixed
+- **Wrong "No source carries this title yet." on suggested titles:** A source that lists a title under a different name than AniList (e.g. *Omniscient Reader* vs. the source's *Omniscient Reader's Viewpoint*) was reported as not carrying it at all. The screen now says no exact match was found, shows the search results that came close, and lets you pick the right one — and remembers the pick, so the title opens straight into its chapters next time.
+- **Suggestions section disappearing:** An empty or failed lookup no longer removes the section. It stays in place with a short "No suggestions for this title" / "Suggestions didn't load" note and a **Check again** action.
+- **Reader Retry looking like a no-op:** Tapping Retry on a failed page, or on a failed chapter load, now shows the loading spinner immediately instead of leaving the failure panel up while the reload actually ran.
+
+## [1.0.7] - 2026-12-07
+
+### Added
+- **Background library updates:** Added scheduled background update checks with per-status filtering, hiatus backoff, VPN/battery constraints, and grouped OS notifications.
+- **Smoother 60/120Hz page turns:** Added Smooth & Snappy page-turn feels with quintic glide physics.
+
+### Improved
+- **Faster chapter opens & decoding:** Added cached cold-open, progressive image decode, native Android WebP/downscaled tall-strip tiling, and CPU-side border-crop detection.
+- **Memory & database stability:** Enabled `largeHeap` on Android, RAM-aware image cache sizing (`128–256 MB`), SQLite WAL tuning, and DB v6 normalized updates/metadata tables.
+- **Cleaner reader entry:** Chrome now stays hidden when opening a chapter for an immediate full-bleed view.
+
+### Fixed
+- **Vertical mode previous-chapter swipe:** Fixed pulling down past the top of a chapter in vertical/manhwa mode snapping back instead of switching to the previous chapter.
+- **Reader & AniList reliability:** Fixed zoom, offline chapter handling, chapter-index edge cases, and cached AniList avatars locally.

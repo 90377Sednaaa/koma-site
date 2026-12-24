@@ -542,6 +542,9 @@ function initPage() {
         for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-release-notes]')) {
           link.href = release.url;
         }
+        for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-sums-link]')) {
+          link.href = `${release.url.replace('/tag/', '/download/')}/SHA256SUMS.txt`;
+        }
         for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-release-link]')) {
           link.href = release.url;
           link.textContent = `Open ${release.tag} on GitHub`;
@@ -671,6 +674,508 @@ function initPage() {
     },
     { signal },
   );
+
+  initDocs(signal, onCleanup);
+}
+
+/* --- documentation pages (sidebar, tabs, code copy, TOC, search) ---------- */
+
+interface SearchIndexEntry {
+  title: string;
+  group: string;
+  url: string;
+  text: string;
+  headings: { text: string; id: string }[];
+}
+
+let searchIndexPromise: Promise<SearchIndexEntry[]> | null = null;
+
+function loadSearchIndex(signal: AbortSignal): Promise<SearchIndexEntry[]> {
+  if (!searchIndexPromise) {
+    searchIndexPromise = fetch(sitePath('/search-index.json'), { signal })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .catch((err) => {
+        searchIndexPromise = null;
+        throw err;
+      });
+  }
+  return searchIndexPromise;
+}
+
+function docsCopyText(text: string): Promise<void> {
+  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
+  return new Promise((resolve, reject) => {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    try {
+      document.execCommand('copy');
+      resolve();
+    } catch (error) {
+      reject(error);
+    } finally {
+      area.remove();
+    }
+  });
+}
+
+function escapeSearchHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function initDocs(signal: AbortSignal, registerCleanup: (fn: () => void) => void) {
+  const docsRoot = document.querySelector<HTMLElement>('[data-docs-root]');
+  if (!docsRoot) return;
+
+  const html = document.documentElement;
+  registerCleanup(() => {
+    html.classList.remove('search-open', 'docs-drawer-open');
+  });
+
+  /* --- sidebar drawer (narrow viewports) --------------------------------- */
+
+  const drawerOpenButtons = document.querySelectorAll<HTMLButtonElement>('[data-sidebar-open]');
+  const setDrawer = (open: boolean) => {
+    docsRoot.classList.toggle('is-sidebar-open', open);
+    html.classList.toggle('docs-drawer-open', open);
+    for (const btn of drawerOpenButtons) btn.setAttribute('aria-expanded', String(open));
+  };
+
+  for (const btn of drawerOpenButtons) {
+    btn.addEventListener('click', () => setDrawer(true), { signal });
+  }
+  for (const btn of document.querySelectorAll<HTMLElement>('[data-sidebar-close]')) {
+    btn.addEventListener('click', () => setDrawer(false), { signal });
+  }
+  document.querySelector('[data-menu-toggle]')?.addEventListener('click', () => setDrawer(false), {
+    signal,
+  });
+  docsRoot.querySelector('[data-sidebar-backdrop]')?.addEventListener('click', () => setDrawer(false), {
+    signal,
+  });
+  for (const link of docsRoot.querySelectorAll('.docs-sidebar a')) {
+    link.addEventListener('click', () => setDrawer(false), { signal });
+  }
+
+  /* --- sidebar group headings -------------------------------------------- */
+
+  for (const btn of docsRoot.querySelectorAll<HTMLButtonElement>('[data-group-toggle]')) {
+    btn.addEventListener(
+      'click',
+      () => {
+        const items = btn.parentElement?.querySelector<HTMLElement>('.sidebar-items');
+        if (!items) return;
+        const expanded = btn.getAttribute('aria-expanded') !== 'false';
+        btn.setAttribute('aria-expanded', String(!expanded));
+        items.hidden = expanded;
+      },
+      { signal },
+    );
+  }
+
+  /* --- collapsible sidebar rows ------------------------------------------ */
+
+  for (const btn of docsRoot.querySelectorAll<HTMLElement>('[data-caret-toggle]')) {
+    btn.addEventListener(
+      'click',
+      (event) => {
+        event.preventDefault();
+        const wrapper = btn.closest('.sidebar-collapsible');
+        const sub = wrapper?.querySelector<HTMLElement>(':scope > .sidebar-sub');
+        if (!wrapper || !sub) return;
+        const nextExpanded = sub.hidden;
+        sub.hidden = !nextExpanded;
+        wrapper.classList.toggle('is-open', nextExpanded);
+        for (const control of wrapper.querySelectorAll<HTMLElement>(':scope > .sidebar-row [data-caret-toggle]')) {
+          control.setAttribute('aria-expanded', String(nextExpanded));
+        }
+      },
+      { signal },
+    );
+  }
+
+  /* --- tabs --------------------------------------------------------------- */
+
+  for (const tabsRoot of document.querySelectorAll<HTMLElement>('[data-doc-tabs]')) {
+    const tablist = tabsRoot.querySelector<HTMLElement>('[role="tablist"]');
+    const tabs = Array.from(tabsRoot.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(tabsRoot.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    if (!tabs.length) continue;
+
+    const selectTab = (index: number, focus = false) => {
+      tabs.forEach((tab, i) => {
+        const selected = i === index;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        if (panels[i]) panels[i].hidden = !selected;
+      });
+      if (focus) tabs[index]?.focus();
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => selectTab(i), { signal });
+    });
+
+    tablist?.addEventListener(
+      'keydown',
+      (event) => {
+        const current = tabs.findIndex((tab) => tab === document.activeElement);
+        if (current < 0) return;
+        let next = current;
+        if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        selectTab(next, true);
+      },
+      { signal },
+    );
+  }
+
+  /* --- code copy buttons -------------------------------------------------- */
+
+  const copyTimers = new WeakMap<HTMLButtonElement, number>();
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy-code]')) {
+    btn.addEventListener(
+      'click',
+      async () => {
+        const container = btn.closest('.doc-code');
+        const code = container?.querySelector('pre')?.textContent ?? '';
+        if (!code) return;
+        try {
+          await docsCopyText(code);
+          const prev = copyTimers.get(btn);
+          if (prev) window.clearTimeout(prev);
+          btn.classList.add('is-copied');
+          btn.textContent = 'Copied';
+          copyTimers.set(
+            btn,
+            window.setTimeout(() => {
+              btn.classList.remove('is-copied');
+              btn.textContent = 'Copy';
+            }, 1800),
+          );
+        } catch {
+          /* Clipboard denied: the code block remains selectable. */
+        }
+      },
+      { signal },
+    );
+  }
+
+  /* --- table of contents scroll spy --------------------------------------- */
+
+  const tocLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('.docs-toc__list a[href^="#"]'),
+  );
+  if (tocLinks.length) {
+    const headings = tocLinks
+      .map((link) => {
+        const id = decodeURIComponent((link.getAttribute('href') ?? '').slice(1));
+        const target = id ? document.getElementById(id) : null;
+        return target ? { link, target } : null;
+      })
+      .filter((pair): pair is { link: HTMLAnchorElement; target: HTMLElement } => pair !== null);
+
+    let activeHref = '';
+    const markActive = (href: string) => {
+      if (href === activeHref) return;
+      activeHref = href;
+      for (const link of tocLinks) {
+        const on = link.getAttribute('href') === href;
+        link.classList.toggle('is-active', on);
+        if (on) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    let ticking = false;
+    const updateToc = () => {
+      ticking = false;
+      if (!headings.length) return;
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 4;
+      let current = '';
+      if (atBottom) {
+        current = headings[headings.length - 1].link.getAttribute('href') ?? '';
+      } else {
+        for (const pair of headings) {
+          if (pair.target.getBoundingClientRect().top <= 136) {
+            current = pair.link.getAttribute('href') ?? '';
+          } else {
+            break;
+          }
+        }
+      }
+      markActive(current);
+    };
+
+    const onTocScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(updateToc);
+    };
+
+    for (const link of tocLinks) {
+      link.addEventListener(
+        'click',
+        () => markActive(link.getAttribute('href') ?? ''),
+        { signal },
+      );
+    }
+    window.addEventListener('scroll', onTocScroll, { passive: true, signal });
+    window.addEventListener('resize', onTocScroll, { passive: true, signal });
+    updateToc();
+  }
+
+  /* --- local docs search -------------------------------------------------- */
+
+  const modal = docsRoot.querySelector<HTMLElement>('[data-search-modal]');
+  const input = modal?.querySelector<HTMLInputElement>('[data-search-input]');
+  const resultsEl = modal?.querySelector<HTMLElement>('[data-search-results]');
+  const countEl = modal?.querySelector<HTMLElement>('[data-search-count]');
+
+  if (!modal || !input || !resultsEl) return;
+
+  /* Portal the dialog to <body> so it escapes <main>'s transition stacking
+     context and always sits above the sticky site header. */
+  document.body.append(modal);
+  registerCleanup(() => {
+    modal.remove();
+  });
+
+  let entries: SearchIndexEntry[] = [];
+  let indexLoaded = false;
+  let activeIndex = 0;
+  let matches: SearchIndexEntry[] = [];
+  let lastTrigger: HTMLElement | null = null;
+
+  const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  const highlight = (text: string, terms: string[]) => {
+    if (!terms.length) return escapeSearchHtml(text);
+    const pattern = new RegExp(`(${terms.map(escapeRegExp).filter(Boolean).join('|')})`, 'gi');
+    return text
+      .split(pattern)
+      .map((part, i) => (i % 2 === 1 ? `<mark>${escapeSearchHtml(part)}</mark>` : escapeSearchHtml(part)))
+      .join('');
+  };
+
+  const snippetFor = (text: string, terms: string[]) => {
+    const lower = text.toLowerCase();
+    let pos = -1;
+    for (const term of terms) {
+      const found = lower.indexOf(term);
+      if (found !== -1 && (pos === -1 || found < pos)) pos = found;
+    }
+    let start = Math.max(0, pos === -1 ? 0 : pos - 70);
+    let end = Math.min(text.length, start + 210);
+    if (start > 0) {
+      const space = text.indexOf(' ', start);
+      if (space !== -1 && space < start + 24) start = space + 1;
+    }
+    if (end < text.length) {
+      const space = text.lastIndexOf(' ', end);
+      if (space > start + 80) end = space;
+    }
+    return `${start > 0 ? '… ' : ''}${text.slice(start, end)}${end < text.length ? ' …' : ''}`;
+  };
+
+  const updateSelection = (index: number, scroll = true) => {
+    const items = Array.from(resultsEl.querySelectorAll<HTMLElement>('.search-item'));
+    if (!items.length) return;
+    activeIndex = ((index % items.length) + items.length) % items.length;
+    items.forEach((item, i) => {
+      const on = i === activeIndex;
+      item.classList.toggle('is-active', on);
+      item.setAttribute('aria-selected', String(on));
+      if (on) {
+        item.id = `search-option-${i}`;
+        input.setAttribute('aria-activedescendant', item.id);
+        if (scroll) item.scrollIntoView({ block: 'nearest' });
+      } else {
+        item.removeAttribute('id');
+      }
+    });
+  };
+
+  const renderSearch = () => {
+    const raw = input.value.trim().toLowerCase();
+    const terms = raw.split(/\s+/).filter(Boolean).slice(0, 6);
+
+    if (!terms.length) {
+      const preferred = [
+        '/docs/guides/getting-started/',
+        '/docs/guides/backups/',
+        '/docs/guides/tracking/',
+        '/docs/guides/source-migration/',
+        '/docs/guides/local-source/',
+        '/download/',
+      ];
+      const chosen = preferred
+        .map((p) => entries.find((entry) => entry.url.endsWith(p)))
+        .filter((entry): entry is SearchIndexEntry => Boolean(entry));
+      matches = (chosen.length ? chosen : entries.slice(0, 6));
+      if (countEl) countEl.textContent = `${entries.length} pages indexed`;
+    } else {
+      const scored: { entry: SearchIndexEntry; score: number }[] = [];
+      for (const entry of entries) {
+        const title = entry.title.toLowerCase();
+        const group = entry.group.toLowerCase();
+        const heads = entry.headings.map((h) => h.text.toLowerCase()).join(' ');
+        const body = entry.text.toLowerCase();
+        let score = 0;
+        let allMatch = true;
+        for (const term of terms) {
+          const inTitle = title.includes(term);
+          const inHeads = heads.includes(term);
+          const inGroup = group.includes(term);
+          const inBody = body.includes(term);
+          if (!inTitle && !inHeads && !inGroup && !inBody) {
+            allMatch = false;
+            break;
+          }
+          if (title === term) score += 30;
+          else if (title.startsWith(term)) score += 18;
+          else if (inTitle) score += 12;
+          if (inHeads) score += 6;
+          if (inGroup) score += 2;
+          if (inBody) score += 3;
+        }
+        if (allMatch) scored.push({ entry, score });
+      }
+      scored.sort((a, b) => b.score - a.score);
+      matches = scored.slice(0, 14).map((s) => s.entry);
+      if (countEl) countEl.textContent = matches.length ? `${matches.length} results` : '';
+    }
+
+    if (!matches.length) {
+      resultsEl.innerHTML = `<p class="search-empty">No results for “${escapeSearchHtml(input.value.trim())}”. Try a setting name or feature.</p>`;
+      input.removeAttribute('aria-activedescendant');
+      return;
+    }
+
+    resultsEl.innerHTML = matches
+      .map((entry, i) => {
+        const snippet = terms.length ? snippetFor(entry.text, terms) : entry.text.slice(0, 135) + '…';
+        return `<a class="search-item${i === 0 ? ' is-active' : ''}" id="search-option-${i}" role="option" aria-selected="${i === 0 ? 'true' : 'false'}" href="${escapeSearchHtml(entry.url)}">
+          <span class="search-item__top">
+            <span class="search-item__title">${highlight(entry.title, terms)}</span>
+            <span class="search-item__group">${escapeSearchHtml(entry.group)}</span>
+          </span>
+          <span class="search-item__snippet">${highlight(snippet, terms)}</span>
+        </a>`;
+      })
+      .join('');
+
+    input.setAttribute('aria-activedescendant', 'search-option-0');
+    activeIndex = 0;
+  };
+
+  const ensureIndex = () => {
+    if (indexLoaded) return;
+    loadSearchIndex(signal)
+      .then((data) => {
+        entries = data;
+        indexLoaded = true;
+        if (!modal.hidden) renderSearch();
+      })
+      .catch(() => {
+        if (!modal.hidden) {
+          resultsEl.innerHTML = '<p class="search-empty">Search index unavailable offline. Try again when connected.</p>';
+        }
+      });
+  };
+
+  const openSearch = (trigger?: HTMLElement | null) => {
+    lastTrigger = trigger ?? (document.activeElement as HTMLElement | null);
+    setDrawer(false);
+    modal.hidden = false;
+    html.classList.add('search-open');
+    ensureIndex();
+    renderSearch();
+    requestAnimationFrame(() => {
+      input.focus();
+      input.select();
+    });
+  };
+
+  const closeSearch = () => {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    html.classList.remove('search-open');
+    input.removeAttribute('aria-activedescendant');
+    if (lastTrigger && document.contains(lastTrigger)) lastTrigger.focus();
+  };
+
+  registerCleanup(() => {
+    if (!modal.hidden) modal.hidden = true;
+  });
+
+  for (const btn of document.querySelectorAll<HTMLElement>('[data-search-open]')) {
+    btn.addEventListener('click', (event) => {
+      event.preventDefault();
+      openSearch(btn);
+    }, { signal });
+  }
+  for (const btn of modal.querySelectorAll<HTMLElement>('[data-search-close]')) {
+    btn.addEventListener('click', closeSearch, { signal });
+  }
+  modal.addEventListener('pointerdown', (event) => {
+    if (event.target === modal) closeSearch();
+  }, { signal });
+
+  input.addEventListener('input', () => renderSearch(), { signal });
+
+  resultsEl.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('a')) closeSearch();
+  }, { signal });
+
+  modal.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      updateSelection(activeIndex + 1);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      updateSelection(activeIndex - 1);
+    } else if (event.key === 'Enter') {
+      const target = resultsEl.querySelectorAll<HTMLAnchorElement>('.search-item')[activeIndex];
+      if (target) {
+        event.preventDefault();
+        const href = target.href;
+        closeSearch();
+        window.location.href = href;
+      }
+    }
+  }, { signal });
+
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (modal.hidden) openSearch();
+      else closeSearch();
+      return;
+    }
+    if (event.key === 'Escape') {
+      if (!modal.hidden) {
+        event.preventDefault();
+        closeSearch();
+      } else if (docsRoot.classList.contains('is-sidebar-open')) {
+        setDrawer(false);
+      }
+    }
+  }, { signal });
 }
 
 document.addEventListener('astro:page-load', initPage);

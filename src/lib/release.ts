@@ -79,7 +79,14 @@ async function readLocalRelease(): Promise<Release | null> {
  * refreshes from /release.json in src/scripts/site.ts. Never throws: a
  * rate-limited or offline build must still produce a deployable site.
  */
-export async function getLatestRelease(): Promise<Release> {
+let cachedRelease: Promise<Release> | null = null;
+
+export function getLatestRelease(): Promise<Release> {
+  if (!cachedRelease) cachedRelease = resolveLatestRelease();
+  return cachedRelease;
+}
+
+async function resolveLatestRelease(): Promise<Release> {
   const local = await readLocalRelease();
   if (local) {
     console.log(`[release] using public/release.json (${local.tag})`);

@@ -1,0 +1,122 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { sitePath } from '../../consts';
+
+const faqLinks = [
+  { label: 'General', desc: 'Built-in sources, licensing, Android requirements, Mihon compatibility.', href: '/docs/faq/general/' },
+  { label: 'Library', desc: 'Shelves, Continue vs Saved, Incognito mode, library filters.', href: '/docs/faq/library/' },
+  { label: 'Smart updates', desc: 'Headless sweeps, update rules, categories, and notifications.', href: '/docs/faq/updates/smart/' },
+  { label: 'Extensions', desc: 'Repositories, APK signature verification, updates, and trust.', href: '/docs/faq/browse/extensions/' },
+  { label: 'Downloads', desc: 'Offline chapters, Wi-Fi rules, auto-download ahead, and cleanup.', href: '/docs/faq/downloads/' },
+  { label: 'Reader', desc: 'Modes, spreads, page-turn feel, Koma expressions, and comfort.', href: '/docs/faq/reader/' },
+];
+
+const guideLinks = [
+  { label: 'Getting started', desc: 'Install Koma, pick your first source, and save a series.', href: '/docs/guides/getting-started/' },
+  { label: 'Tracking', desc: 'AniList, MyAnimeList, Kitsu, and MangaUpdates linked together.', href: '/docs/guides/tracking/' },
+  { label: 'Backups', desc: 'Mihon-compatible .tachibk, Koma JSON, and automatic snapshots.', href: '/docs/guides/backups/' },
+  { label: 'Source migration', desc: 'Move from Mihon or batch-migrate between extension sources.', href: '/docs/guides/source-migration/' },
+  { label: 'Local source', desc: 'Read .cbz, .zip, and image folders offline with zero setup.', href: '/docs/guides/local-source/' },
+  { label: 'Koma Unfold', desc: 'Yearly story recaps, monthly digests, and milestones.', href: '/docs/guides/unfold/' },
+];
+---
+
+<DocsLayout
+  heading="Koma documentation"
+  description="Guides and answers for setting up, customizing, and troubleshooting your local-first manga library on Android."
+  toc={[
+    { id: 'start-here', text: 'Start here', level: 2 },
+    { id: 'popular-faq-topics', text: 'Popular FAQ topics', level: 2 },
+    { id: 'core-guides', text: 'Core guides', level: 2 },
+  ]}
+  pager={false}
+>
+  <h2 id="start-here">Start here</h2>
+  <p>
+    New to Koma? <a href={sitePath('/docs/guides/getting-started/')}>Getting started</a> walks through installing the APK, opening local archives, adding your own extension repository, and saving titles to your library.
+  </p>
+  <div class="docs-cta-row">
+    <a class="btn btn--primary" href={sitePath('/docs/guides/getting-started/')}>Read Getting started</a>
+    <a class="btn btn--outline" href={sitePath('/docs/faq/general/')}>Browse FAQ</a>
+  </div>
+
+  <h2 id="popular-faq-topics">Popular FAQ topics</h2>
+  <div class="docs-cards">
+    {
+      faqLinks.map((item) => (
+        <a class="docs-mini-card" href={sitePath(item.href)}>
+          <strong>{item.label}</strong>
+          <span>{item.desc}</span>
+        </a>
+      ))
+    }
+  </div>
+
+  <h2 id="core-guides">Core guides</h2>
+  <div class="docs-cards">
+    {
+      guideLinks.map((item) => (
+        <a class="docs-mini-card" href={sitePath(item.href)}>
+          <strong>{item.label}</strong>
+          <span>{item.desc}</span>
+        </a>
+      ))
+    }
+  </div>
+</DocsLayout>
+
+<style>
+  .docs-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 22px 0 8px;
+  }
+
+  .docs-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 18px 0 10px;
+  }
+
+  .docs-mini-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    text-decoration: none !important;
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .docs-mini-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--line-strong);
+    background: var(--surface-2);
+  }
+
+  .docs-mini-card strong {
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .docs-mini-card span {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 640px) {
+    .docs-cards {
+      grid-template-columns: 1fr;
+    }
+    .docs-cta-row .btn {
+      flex: 1 1 100%;
+    }
+  }
+</style>

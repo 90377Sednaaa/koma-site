@@ -1,5 +1,10 @@
 ---
 import { SITE, NAV, sitePath } from '../consts';
+import { findApk, getLatestRelease } from '../lib/release';
+
+const release = await getLatestRelease();
+const navApk = findApk(release.assets, 'arm64-v8a');
+const navDownloadHref = navApk?.url ?? `${SITE.releasesUrl}/latest`;
 ---
 
 <header class="site-nav" data-nav transition:persist>
@@ -9,7 +14,7 @@ import { SITE, NAV, sitePath } from '../consts';
     </a>
 
     <nav class="nav-links" aria-label="Main">
-      {NAV.map((item) => <a class="nav-link" href={item.href}>{item.label}</a>)}
+      {NAV.map((item) => <a class="nav-link" href={sitePath(item.href)}>{item.label}</a>)}
     </nav>
 
     <div class="nav-actions">
@@ -28,11 +33,17 @@ import { SITE, NAV, sitePath } from '../consts';
         </svg>
       </a>
       <span class="nav-slot">
-        <span class="nav-slot__meta" aria-hidden="true">Android {SITE.minAndroid}+</span>
-        <a class="btn btn--primary btn--sm nav-download" href={sitePath('/#install')} data-nav-download data-magnetic>
-          Download
-          <svg class="btn__arrow" viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M1 6h9M6 2l4 4-4 4" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        <a
+          class="btn btn--primary btn--sm nav-download"
+          href={navDownloadHref}
+          data-download="arm64-v8a"
+          data-nav-download
+          data-magnetic
+          aria-label={`Download Koma for Android ${SITE.minAndroid}+`}
+        >
+          Android {SITE.minAndroid}+
+          <svg class="nav-download__icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2.5v8m0 0L4.75 7.25M8 10.5l3.25-3.25M3 13.5h10"></path>
           </svg>
         </a>
       </span>
@@ -56,7 +67,7 @@ import { SITE, NAV, sitePath } from '../consts';
     <nav class="mobile-links" aria-label="Mobile">
       {
         NAV.map((item, index) => (
-          <a href={item.href} data-menu-link>
+          <a href={sitePath(item.href)} data-menu-link>
             <span class="mobile-links__index">0{index + 1}</span>
             {item.label}
           </a>
@@ -195,78 +206,20 @@ import { SITE, NAV, sitePath } from '../consts';
   }
 
   .nav-slot {
-    position: relative;
-    display: grid;
+    display: flex;
     align-items: center;
-    justify-items: end;
-    min-width: 126px;
     height: 40px;
     flex: none;
   }
 
-  .nav-slot__meta {
-    font-family: var(--font-mono);
-    font-size: 0.5625rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-    opacity: 0;
-    transform: translateY(5px);
-    transition:
-      opacity 0.3s var(--ease),
-      transform 0.35s var(--ease);
-  }
-
-  /* Without JavaScript the download link is the resting state; the script
-     turns the slot into a hero gate only when it can also open it again. */
   .nav-download {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 100%;
     gap: 8px;
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    pointer-events: auto;
-    transition:
-      opacity 0.35s var(--ease),
-      transform 0.35s var(--ease),
-      visibility 0s;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 
-  html.js .nav-slot__meta {
-    opacity: 1;
-    transform: none;
-  }
-
-  html.js .nav-download {
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-6px);
-    pointer-events: none;
-    transition:
-      opacity 0.35s var(--ease),
-      transform 0.35s var(--ease),
-      visibility 0s 0.35s;
-  }
-
-  html.js .site-nav.is-past-hero .nav-slot__meta {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-
-  html.js .site-nav.is-past-hero .nav-download {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    pointer-events: auto;
-    transition-delay: 0s;
-  }
-
-  .nav-download .btn__arrow {
-    width: 12px;
-    height: 12px;
+  .nav-download__icon {
+    flex: none;
   }
 
   .menu-btn {
@@ -434,12 +387,27 @@ import { SITE, NAV, sitePath } from '../consts';
   }
 
   @media (max-width: 420px) {
-    .nav-slot {
-      display: none;
+    .nav-download {
+      height: 36px;
+      padding-inline: 12px;
+      font-size: 0.75rem;
+      gap: 6px;
     }
 
-    .menu-btn {
-      margin-left: auto;
+    .nav-download__icon {
+      width: 12px;
+      height: 12px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .nav-bar {
+      gap: 10px;
+    }
+
+    .nav-download {
+      padding-inline: 10px;
+      font-size: 0.7rem;
     }
   }
 </style>

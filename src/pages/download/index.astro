@@ -1,0 +1,271 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { SITE, sitePath } from '../../consts';
+import { findApk, formatSize, getLatestRelease } from '../../lib/release';
+
+const release = await getLatestRelease();
+const dateObj = release.publishedAt ? new Date(release.publishedAt) : null;
+const shortDate =
+  dateObj && !Number.isNaN(dateObj.getTime())
+    ? dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+    : '';
+
+const variants = [
+  {
+    abi: 'arm64-v8a',
+    label: 'arm64-v8a',
+    recommended: true,
+    target: 'Modern 64-bit Android phones and tablets',
+    note: 'Smallest install size — right choice for almost everyone.',
+  },
+  {
+    abi: 'universal',
+    label: 'universal',
+    recommended: false,
+    target: 'Any Android architecture',
+    note: 'Largest APK because it includes all native libraries. Pick if unsure.',
+  },
+  {
+    abi: 'armeabi-v7a',
+    label: 'armeabi-v7a',
+    recommended: false,
+    target: 'Older 32-bit ARM phones and tablets',
+    note: 'Legacy 32-bit compatibility.',
+  },
+  {
+    abi: 'x86_64',
+    label: 'x86_64',
+    recommended: false,
+    target: 'Android emulators and x86_64 Chromebooks',
+    note: 'Testing and desktop emulators.',
+  },
+].map((v) => {
+  const asset = findApk(release.assets, v.abi);
+  return { ...v, url: asset?.url ?? release.url, size: formatSize(asset?.size ?? 0) };
+});
+
+const sumsUrl = `${SITE.releasesUrl}/download/${release.tag}/SHA256SUMS.txt`;
+
+const toc = [
+  { id: 'stable-release', text: 'Stable release', level: 2 },
+  { id: 'choosing-an-apk', text: 'Choosing an APK variant', level: 2 },
+  { id: 'verify-checksum', text: 'Verify the SHA-256 checksum', level: 2 },
+  { id: 'in-app-updates', text: 'In-app updates', level: 2 },
+  { id: 'before-upgrading', text: 'Before you upgrade', level: 2 },
+];
+---
+
+<DocsLayout
+  heading="Download Koma"
+  description="Signed, open-source Android APKs with SHA-256 checksums. Pick your architecture or grab the recommended build below."
+  toc={toc}
+  pager={false}
+>
+  <span data-release data-tag={release.tag} hidden></span>
+
+  <h2 id="stable-release">Stable release</h2>
+  <div class="dl-card">
+    <div class="dl-card__main">
+      <span class="dl-eyebrow">Latest stable release</span>
+      <p class="dl-version">Koma <span data-version>{release.tag}</span></p>
+      <p class="dl-meta">
+        Released <time data-release-date datetime={dateObj?.toISOString() ?? ''}>{shortDate}</time>
+        <span aria-hidden="true"> · </span>
+        Requires Android {SITE.minAndroid} or higher
+      </p>
+      <div class="dl-badges">
+        <span class="doc-badge doc-badge--accent">Apache-2.0</span>
+        <span class="doc-badge">No ads</span>
+        <span class="doc-badge">No telemetry</span>
+        <span class="doc-badge">No bundled sources</span>
+      </div>
+    </div>
+    <div class="dl-card__actions">
+      <a class="btn btn--primary btn--lg" href={variants[0].url} data-download="arm64-v8a" download>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16"></path>
+        </svg>
+        Download APK
+      </a>
+      <div class="dl-sub-links">
+        <a data-release-notes href={release.url} target="_blank" rel="noopener noreferrer">Release notes ↗</a>
+        <a href={sumsUrl} data-sums-link target="_blank" rel="noopener noreferrer">SHA256SUMS.txt ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout--info">
+    <p class="callout__title">Important: Koma hosts no content</p>
+    <p>
+      Koma is a general-purpose reader client. It ships with no built-in online sources, no default extension repositories, and no affiliation with any content provider. You are responsible for the local files and third-party repositories you choose to configure.
+    </p>
+  </div>
+
+  <h2 id="choosing-an-apk">Choosing an APK variant</h2>
+  <p>
+    All four builds are the same Koma app with different compiled native libraries. <strong><code>arm64-v8a</code></strong> is recommended for most people; choose <strong><code>universal</code></strong> if you are unsure and just want one file that runs anywhere.
+  </p>
+  <div class="doc-table-wrap">
+    <table class="doc-table dl-table">
+      <thead>
+        <tr>
+          <th scope="col">Variant</th>
+          <th scope="col">Target devices</th>
+          <th scope="col">Size</th>
+          <th scope="col">Download</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          variants.map((v) => (
+            <tr>
+              <td>
+                <code>{v.label}</code>
+                {v.recommended && <span class="dl-rec">Recommended</span>}
+              </td>
+              <td>
+                <strong>{v.target}</strong>
+                <br />
+                <span class="dl-note">{v.note}</span>
+              </td>
+              <td class="version-chip" data-size={v.abi}>{v.size || '—'}</td>
+              <td>
+                <a class="btn btn--outline btn--sm" href={v.url} data-download={v.abi} download>
+                  APK ↓
+                </a>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Every stable release is also listed on <a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">GitHub Releases</a>. Draft releases are verified by upgrading over a CI-signed install before they are published, so a draft is never served here.
+  </p>
+
+  <h2 id="verify-checksum">Verify the SHA-256 checksum</h2>
+  <p>
+    Each release includes a <code>SHA256SUMS.txt</code> file listing the SHA-256 hash of every APK. Download it into the same folder as your APK and compare hashes to confirm the file downloaded intact.
+  </p>
+  <div class="doc-code">
+    <div class="doc-code__bar">
+      <span>Android / Linux (Termux) · macOS</span>
+      <button type="button" class="doc-copy" data-copy-code aria-label="Copy checksum command">Copy</button>
+    </div>
+    <pre><code>{`# Linux (sha256sum) — run inside the folder containing the APK and SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt --ignore-missing
+
+# macOS (shasum)
+shasum -a 256 koma-${release.tag}-arm64-v8a.apk`}</code></pre>
+  </div>
+  <div class="doc-code">
+    <div class="doc-code__bar">
+      <span>Windows (PowerShell)</span>
+      <button type="button" class="doc-copy" data-copy-code aria-label="Copy PowerShell checksum command">Copy</button>
+    </div>
+    <pre><code>{`(Get-FileHash "koma-${release.tag}-arm64-v8a.apk" -Algorithm SHA256).Hash.ToLower()`}</code></pre>
+  </div>
+  <p>
+    Compare the printed 64-character string with the matching line in <code>SHA256SUMS.txt</code>. If they do not match, delete the file and download it again from <a href={sumsUrl} data-sums-link target="_blank" rel="noopener noreferrer">the official release</a>.
+  </p>
+
+  <h2 id="in-app-updates">In-app updates</h2>
+  <p>
+    Koma checks GitHub for newer published releases in the background (no more than once every 12 hours). You can also check manually at <strong>Profile → About Koma → Check for updates</strong>. The release notes screen groups Markdown headings, lists what changed, and offers a <strong>Skip this version</strong> option.
+  </p>
+  <p>
+    Read full release history on the <a href={sitePath('/changelogs/')}>Changelogs page</a>.
+  </p>
+
+  <h2 id="before-upgrading">Before you upgrade</h2>
+  <ul>
+    <li>Install updates <strong>over your existing Koma</strong> — do not uninstall first, because uninstalling wipes app-private storage.</li>
+    <li>If you installed Koma from a fork or locally signed build, its key differs from official CI builds. Export a <a href={sitePath('/docs/guides/backups/')}>backup</a> before switching builds.</li>
+    <li>For extra safety before a major version jump, export a fresh <code>.tachibk</code> backup or enable automatic local backups to a shared folder.</li>
+  </ul>
+</DocsLayout>
+
+<style>
+  .dl-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 20px 0 24px;
+    padding: 24px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+  }
+
+  .dl-eyebrow {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .dl-version {
+    margin-top: 6px !important;
+    font-size: 1.7rem !important;
+    font-weight: 700;
+    color: var(--ink) !important;
+    letter-spacing: -0.025em;
+  }
+
+  .dl-meta {
+    margin-top: 6px !important;
+    font-size: 14px !important;
+    color: var(--ink-muted) !important;
+  }
+
+  .dl-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 14px;
+  }
+
+  .dl-card__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    min-width: 200px;
+  }
+
+  .dl-sub-links {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    font-size: 13px;
+  }
+
+  .dl-rec {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(247, 242, 239, 0.22);
+    background: rgba(247, 242, 239, 0.07);
+    color: #f7f2ef;
+    white-space: nowrap;
+  }
+
+  .dl-note {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 640px) {
+    .dl-card__actions,
+    .dl-card__actions .btn {
+      width: 100%;
+    }
+    .dl-table {
+      min-width: 560px;
+    }
+  }
+</style>

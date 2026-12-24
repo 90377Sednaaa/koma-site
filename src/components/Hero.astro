@@ -542,24 +542,29 @@ const zeros = [
     }
 
     .hero-stage {
-      height: min(112vw, 470px);
+      height: auto;
+      aspect-ratio: 100 / 128;
       margin-inline: calc(var(--gutter) * -1);
       width: calc(100% + var(--gutter) * 2);
     }
 
     .phone--main {
       left: 24%;
-      width: 46%;
+      top: 0;
+      width: 52%;
     }
 
     .phone--side {
-      left: 64%;
-      top: 8%;
-      width: 37%;
+      left: 65%;
+      top: 9%;
+      width: 32%;
     }
 
     .phone--back {
-      display: none;
+      display: block;
+      left: 3%;
+      top: 11%;
+      width: 32%;
     }
 
     .phone__frame {

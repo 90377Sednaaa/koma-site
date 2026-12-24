@@ -1,0 +1,135 @@
+---
+import type { DocBlock } from '../../data/docs/types';
+import { inlineMarkdown } from '../../lib/format';
+import { sitePath } from '../../consts';
+
+interface Props {
+  blocks: DocBlock[];
+}
+
+const { blocks } = Astro.props;
+---
+
+{
+  blocks.map((block, blockIndex) => {
+    switch (block.type) {
+      case 'h2':
+        return (
+          <h2 id={block.id}>
+            {block.text}
+            <a class="doc-anchor" href={`#${block.id}`} aria-label={`Link to ${block.text}`}>#</a>
+          </h2>
+        );
+      case 'h3':
+        return (
+          <h3 id={block.id}>
+            {block.text}
+            <a class="doc-anchor" href={`#${block.id}`} aria-label={`Link to ${block.text}`}>#</a>
+          </h3>
+        );
+      case 'p':
+        return <p set:html={inlineMarkdown(block.text)} />;
+      case 'list':
+        return (
+          <ul>
+            {block.items.map((item) => <li set:html={inlineMarkdown(item)} />)}
+          </ul>
+        );
+      case 'ordered':
+        return (
+          <ol>
+            {block.items.map((item) => <li set:html={inlineMarkdown(item)} />)}
+          </ol>
+        );
+      case 'steps':
+        return (
+          <ol class="doc-steps">
+            {block.items.map((item) => <li set:html={inlineMarkdown(item)} />)}
+          </ol>
+        );
+      case 'callout':
+        return (
+          <div class={`callout callout--${block.variant}`} role="note">
+            <p class="callout__title">{block.title}</p>
+            {block.text && <p set:html={inlineMarkdown(block.text)} />}
+            {block.items && (
+              <ul>
+                {block.items.map((item) => <li set:html={inlineMarkdown(item)} />)}
+              </ul>
+            )}
+          </div>
+        );
+      case 'code':
+        return (
+          <div class="doc-code">
+            <div class="doc-code__bar">
+              <span>{block.label ?? 'shell'}</span>
+              <button type="button" class="doc-copy" data-copy-code aria-label="Copy code to clipboard">Copy</button>
+            </div>
+            <pre><code>{block.code}</code></pre>
+          </div>
+        );
+      case 'table':
+        return (
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>{block.headers.map((h) => <th scope="col">{h}</th>)}</tr>
+              </thead>
+              <tbody>
+                {block.rows.map((row) => (
+                  <tr>{row.map((cell) => <td set:html={inlineMarkdown(cell)} />)}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      case 'tabs': {
+        const baseId = `tabs-${blockIndex}`;
+        return (
+          <div class="doc-tabs" data-doc-tabs>
+            <div class="doc-tabs__list" role="tablist" aria-label={block.label}>
+              {block.items.map((item, i) => (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`${baseId}-tab-${i}`}
+                  aria-controls={`${baseId}-panel-${i}`}
+                  aria-selected={i === 0 ? 'true' : 'false'}
+                  tabindex={i === 0 ? 0 : -1}
+                  class="doc-tabs__tab"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            {block.items.map((item, i) => (
+              <div
+                role="tabpanel"
+                id={`${baseId}-panel-${i}`}
+                aria-labelledby={`${baseId}-tab-${i}`}
+                class="doc-tabs__panel"
+                hidden={i !== 0}
+              >
+                <p set:html={inlineMarkdown(item.text)} />
+                {item.link && (
+                  <p>
+                    <a href={sitePath(item.link.href)}>{item.link.label}</a>
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        );
+      }
+      case 'badges':
+        return (
+          <div class="doc-badges">
+            {block.items.map((item) => (
+              <span class:list={['doc-badge', { 'doc-badge--accent': item.accent }]}>{item.label}</span>
+            ))}
+          </div>
+        );
+    }
+  })
+}

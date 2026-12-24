@@ -1,0 +1,137 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { SITE, sitePath } from '../../consts';
+import { getChangelogs, formatChangelogDate } from '../../lib/changelog';
+import { getLatestRelease } from '../../lib/release';
+import { inlineMarkdown } from '../../lib/format';
+
+const entries = await getChangelogs();
+const release = await getLatestRelease();
+
+const toc = entries.map((entry) => ({
+  id: entry.anchor,
+  text: entry.tag,
+  level: 2,
+}));
+---
+
+<DocsLayout
+  heading="Changelogs"
+  description={`All notable user-facing changes to Koma, kept in sync with the app repository's CHANGELOG.md. Also available on GitHub Releases.`}
+  toc={toc}
+  pager={false}
+>
+  <span data-release data-tag={release.tag} hidden></span>
+
+  <p>
+    Koma follows two-phase releases: a release only appears on GitHub Releases once an upgrade over a CI-signed install has been verified. Versions in <code>CHANGELOG.md</code> may briefly appear here before their GitHub release is published.
+  </p>
+  <div class="cl-top-links">
+    <a class="btn btn--outline btn--sm" href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+    <a class="btn btn--outline btn--sm" href={sitePath('/download/')}>Download page</a>
+  </div>
+
+  {
+    entries.map((entry) => {
+      const isLatestPublished = entry.tag === release.tag;
+      return (
+        <section class="cl-entry" aria-labelledby={entry.anchor}>
+          <h2 id={entry.anchor} class="cl-heading">
+            <span>
+              {entry.tag}
+              {isLatestPublished && <span class="cl-latest">Latest stable</span>}
+            </span>
+            <a class="doc-anchor" href={`#${entry.anchor}`} aria-label={`Link to ${entry.tag}`}>#</a>
+          </h2>
+          <p class="cl-meta">
+            {entry.date && <time datetime={entry.date}>{formatChangelogDate(entry.date)}</time>}
+            {isLatestPublished && (
+              <>
+                <span aria-hidden="true"> · </span>
+                <a data-release-notes href={release.url} target="_blank" rel="noopener noreferrer">Published GitHub release notes ↗</a>
+              </>
+            )}
+          </p>
+
+          {
+            entry.sections.map((section) => (
+              <div class="cl-section">
+                <h3 class="cl-section-title">{section.name}</h3>
+                <ul>
+                  {section.items.map((item) => <li set:html={inlineMarkdown(item)} />)}
+                </ul>
+              </div>
+            ))
+          }
+        </section>
+      );
+    })
+  }
+</DocsLayout>
+
+<style>
+  .cl-top-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .cl-entry {
+    margin-bottom: 8px;
+  }
+
+  .doc-body .cl-entry:first-of-type .cl-heading {
+    margin-top: 2.4rem;
+    padding-top: 1.75rem;
+  }
+
+  .cl-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .cl-latest {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(247, 242, 239, 0.22);
+    background: rgba(247, 242, 239, 0.08);
+    color: #f7f2ef;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0;
+    vertical-align: middle;
+    transform: translateY(-2px);
+  }
+
+  .cl-meta {
+    font-size: 13.5px !important;
+    color: var(--ink-muted) !important;
+    margin-top: 6px !important;
+  }
+
+  .cl-section {
+    margin-top: 20px;
+  }
+
+  .cl-section-title {
+    font-size: 1.05rem !important;
+    margin-top: 0 !important;
+    margin-bottom: 10px !important;
+    color: #f7f2ef !important;
+  }
+
+  .cl-section li {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .doc-body h3.cl-section-title {
+    border-top: 0;
+    padding-top: 0;
+  }
+</style>

@@ -1,3 +1,4 @@
-# Stable entry point for "download the latest Koma".
-# Swap the target to a direct APK once a stable asset name exists.
-/download  https://github.com/90377Sednaaa/koma-reader/releases/latest  302
+# Redirects for legacy or short entry points. /download/ itself is a real page.
+/latest  https://github.com/90377Sednaaa/koma-reader/releases/latest  302
+/docs/getting-started  /docs/guides/getting-started/  302
+/docs/faq  /docs/faq/general/  302

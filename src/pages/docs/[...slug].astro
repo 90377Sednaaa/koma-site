@@ -1,0 +1,24 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import DocBlocks from '../../components/docs/DocBlocks.astro';
+import { DOC_PAGES, tocFromBlocks } from '../../data/docs';
+import type { DocPage } from '../../data/docs/types';
+
+interface Props {
+  page: DocPage;
+}
+
+export function getStaticPaths() {
+  return DOC_PAGES.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props;
+const toc = tocFromBlocks(page.blocks);
+---
+
+<DocsLayout heading={page.title} description={page.description} toc={toc} pager={true}>
+  <DocBlocks blocks={page.blocks} />
+</DocsLayout>

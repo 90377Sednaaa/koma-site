@@ -1,0 +1,274 @@
+---
+import Base from './Base.astro';
+import SearchModal from '../components/SearchModal.astro';
+import { SITE, sitePath, BASE_PATH } from '../consts';
+import { getLatestRelease } from '../lib/release';
+import {
+  SIDEBAR_GROUPS,
+  DOCS_SEQUENCE,
+  isSidebarLinkActive,
+  isSidebarItemActive,
+  findGroupLabel,
+} from '../data/docs/nav';
+import '../styles/docs.css';
+
+export interface TocEntry {
+  id: string;
+  text: string;
+  level: number;
+}
+
+interface Props {
+  /** Page h1 and document title stem. */
+  heading: string;
+  /** Lead sentence under the h1. */
+  description: string;
+  /** Override <title> when needed. */
+  pageTitle?: string;
+  toc?: TocEntry[];
+  /** Show automatic previous / next links from the docs sequence. */
+  pager?: boolean;
+}
+
+const { heading, description, pageTitle, toc = [], pager = true } = Astro.props;
+
+const currentPath = (Astro.url.pathname.replace(BASE_PATH, '') || '/') as string;
+const groupLabel = findGroupLabel(currentPath);
+void groupLabel;
+
+let prev: { label: string; href: string } | null = null;
+let next: { label: string; href: string } | null = null;
+if (pager) {
+  const idx = DOCS_SEQUENCE.findIndex((item) => isSidebarLinkActive(item.href, currentPath));
+  if (idx >= 0) {
+    prev = idx > 0 ? DOCS_SEQUENCE[idx - 1] : null;
+    next = idx < DOCS_SEQUENCE.length - 1 ? DOCS_SEQUENCE[idx + 1] : null;
+  }
+}
+
+const hasToc = toc.length > 0;
+const release = await getLatestRelease();
+---
+
+<Base title={pageTitle ?? `${heading} — ${SITE.name}`} description={description}>
+  <div class:list={['docs-root', { 'docs-root--no-toc': !hasToc }]} data-docs-root>
+    <span data-release data-tag={release.tag} hidden></span>
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation sidebar">
+        <div class="sidebar-mobile-head">
+          <span class="sidebar-mobile-head__title">Koma documentation</span>
+          <button type="button" class="icon-btn" data-sidebar-close aria-label="Close documentation menu">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="m5 5 10 10M15 5 5 15"></path>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="sidebar-search" data-search-open aria-label="Search documentation (Ctrl K)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <span class="sidebar-search__label">Search docs</span>
+          <kbd class="sidebar-search__kbd">Ctrl K</kbd>
+        </button>
+
+        <nav class="sidebar-nav" aria-label="Documentation sections">
+          {
+            SIDEBAR_GROUPS.map((group) => (
+              <section class="sidebar-section">
+                {group.title && group.collapsibleHeading ? (
+                  <button type="button" class="sidebar-heading" data-group-toggle aria-expanded="true">
+                    <span>{group.title}</span>
+                    <span class="sidebar-heading__chevron" aria-hidden="true">
+                      <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="m3 4.5 3 3 3-3" />
+                      </svg>
+                    </span>
+                  </button>
+                ) : group.title ? (
+                  <p class="sidebar-heading">{group.title}</p>
+                ) : null}
+
+                <div class="sidebar-items">
+                  {group.links &&
+                    group.links.map((link) => {
+                      const active = isSidebarLinkActive(link.href, currentPath);
+                      return (
+                        <a
+                          class:list={['sidebar-link', { 'is-active': active }]}
+                          href={sitePath(link.href)}
+                          aria-current={active ? 'page' : undefined}
+                        >
+                          <span>{link.label}</span>
+                        </a>
+                      );
+                    })}
+
+                  {group.items &&
+                    group.items.map((item) => {
+                      const active = isSidebarItemActive(item, currentPath);
+                      if (item.children && item.children.length) {
+                        const childActive = item.children.some((c) => isSidebarLinkActive(c.href, currentPath));
+                        const expanded = active || childActive;
+                        return (
+                          <div class:list={['sidebar-collapsible', { 'is-open': expanded }]}>
+                            <div class="sidebar-row">
+                              {item.href ? (
+                                <>
+                                  <a
+                                    class:list={['sidebar-link', { 'is-active': active && !childActive }]}
+                                    href={sitePath(item.href)}
+                                    aria-current={active && !childActive ? 'page' : undefined}
+                                  >
+                                    <span>{item.label}</span>
+                                  </a>
+                                  <button
+                                    type="button"
+                                    class="sidebar-caret"
+                                    data-caret-toggle
+                                    aria-expanded={expanded ? 'true' : 'false'}
+                                    aria-label={`Toggle ${item.label} section`}
+                                  >
+                                    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                                      <path d="m4.5 3 3 3-3 3" />
+                                    </svg>
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  type="button"
+                                  class="sidebar-link sidebar-link--btn"
+                                  data-caret-toggle
+                                  aria-expanded={expanded ? 'true' : 'false'}
+                                >
+                                  <span>{item.label}</span>
+                                  <span class="sidebar-caret" aria-hidden="true">
+                                    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6">
+                                      <path d="m4.5 3 3 3-3 3" />
+                                    </svg>
+                                  </span>
+                                </button>
+                              )}
+                            </div>
+                            <div class="sidebar-sub" hidden={!expanded}>
+                              {item.children.map((child) => {
+                                const cActive = isSidebarLinkActive(child.href, currentPath);
+                                return (
+                                  <a
+                                    class:list={['sidebar-link', { 'is-active': cActive }]}
+                                    href={sitePath(child.href)}
+                                    aria-current={cActive ? 'page' : undefined}
+                                  >
+                                    <span>{child.label}</span>
+                                  </a>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <a
+                          class:list={['sidebar-link', { 'is-active': active }]}
+                          href={sitePath(item.href ?? '/docs/')}
+                          aria-current={active ? 'page' : undefined}
+                        >
+                          <span>{item.label}</span>
+                        </a>
+                      );
+                    })}
+                </div>
+              </section>
+            ))
+          }
+        </nav>
+      </aside>
+
+      <div class="docs-backdrop" data-sidebar-backdrop aria-hidden="true"></div>
+
+      <div class="docs-main">
+        <div class="docs-mobile-bar">
+          <button
+            type="button"
+            class="docs-mobile-bar__btn"
+            data-sidebar-open
+            aria-expanded="false"
+            aria-controls="docs-sidebar"
+            aria-label="Open documentation sections"
+          >
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h10M4 18h16"></path>
+            </svg>
+            <span>Docs menu</span>
+          </button>
+          <span class="docs-mobile-bar__crumb" aria-current="location">{heading}</span>
+          <button type="button" class="docs-mobile-bar__search" data-search-open aria-label="Search documentation">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </button>
+        </div>
+
+        <article class="doc-article doc-body">
+          <header class="doc-h1-group">
+            <p class="doc-kicker">Documentation</p>
+            <h1>{heading}</h1>
+            <p class="doc-lead">{description}</p>
+          </header>
+
+          <slot />
+
+          {
+            pager && (prev || next) && (
+              <nav class="doc-pager" aria-label="Pagination">
+                {prev ? (
+                  <a class="doc-pager__card" href={sitePath(prev.href)}>
+                    <span class="doc-pager__dir">Previous</span>
+                    <span class="doc-pager__title">{prev.label}</span>
+                  </a>
+                ) : (
+                  <span />
+                )}
+                {next && (
+                  <a class="doc-pager__card doc-pager__card--next" href={sitePath(next.href)}>
+                    <span class="doc-pager__dir">Next</span>
+                    <span class="doc-pager__title">{next.label}</span>
+                  </a>
+                )}
+              </nav>
+            )
+          }
+          <div class="doc-edit-row">
+            <span>Koma documentation</span>
+            <span class="doc-edit-row__links">
+              <a href={SITE.siteRepoUrl} target="_blank" rel="noopener noreferrer">Site source ↗</a>
+              <a href={SITE.siteIssuesUrl} target="_blank" rel="noopener noreferrer">Report an issue ↗</a>
+            </span>
+          </div>
+        </article>
+      </div>
+
+      {
+        hasToc && (
+          <aside class="docs-toc" aria-label="On this page">
+            <div class="docs-toc__inner">
+              <p class="docs-toc__title">On this page</p>
+              <ul class="docs-toc__list">
+                {toc.map((item) => (
+                  <li class={item.level === 3 ? 'level-3' : undefined}>
+                    <a href={`#${item.id}`}>{item.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+        )
+      }
+    </div>
+
+    <SearchModal />
+  </div>
+</Base>
